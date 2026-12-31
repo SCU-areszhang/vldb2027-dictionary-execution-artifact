@@ -1,0 +1,9 @@
+{
+  "upstream_bin": "/root/phase0_memsnap/vldb_paper/full_v1/builds/duckdb_bdceff3c_rel/duckdb",
+  "upstream_sha256": "b8a9a8f33144bd703aad4d75e60fe728c94f544ee609b816b9aa60ddbd2be879",
+  "v5_rel_bin": "/root/phase0_memsnap/vldb_paper/v5_runs/bin/duckdb_v5_rel",
+  "v5_rel_sha256": "b0cdedc29e0ae0bf3e83a600f79183e5ab994123b53bf4e6561b4fc6f8f705c6",
+  "v5_prof_bin": "/root/phase0_memsnap/vldb_paper/v5_runs/bin/duckdb_v5_prof",
+  "v5_prof_sha256": "6c1c5955d463b1f938da289a0884a1984fe7f3f94895337da104afa6720ab4e1",
+  "gate_ctrl_31_33_passed": true
+}

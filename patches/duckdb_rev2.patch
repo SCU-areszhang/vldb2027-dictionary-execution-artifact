@@ -1,0 +1,1089 @@
+diff -ruN a/src/execution/expression_executor/execute_function.cpp b/src/execution/expression_executor/execute_function.cpp
+--- a/src/execution/expression_executor/execute_function.cpp	2026-12-12 05:17:16.000000000 +0800
++++ b/src/execution/expression_executor/execute_function.cpp	2026-12-17 01:38:18.945468608 +0800
+@@ -3,6 +3,10 @@
+ #include "duckdb/execution/expression_executor.hpp"
+ #include "duckdb/main/config.hpp"
+ #include "duckdb/planner/expression/bound_function_expression.hpp"
++#include "duckdb/storage/compression/dict_fsst/rev2_config.hpp"
++#ifdef DUCKDB_REV2_PROF
++#include "duckdb/storage/compression/dict_fsst/rev2_prof.hpp"
++#endif
+ 
+ namespace duckdb {
+ 
+@@ -50,6 +54,9 @@
+                                                           ExpressionState &state, Vector &result) {
+ 	static constexpr idx_t MAX_DICTIONARY_SIZE_THRESHOLD = 20000;
+ 	static constexpr double CHUNK_FILL_RATIO_THRESHOLD = 0.5;
++	if (dict_fsst::GetRev2Config().disable_expr_dict_opt) {
++		return false;
++	}
+ 
+ 	if (!input_col_idx.IsValid()) {
+ 		return false; // This expression is not eligible for dictionary optimization
+@@ -58,6 +65,9 @@
+ 	// Figure out if we can do the optimization
+ 	const auto &unary_input = args.data[input_col_idx.GetIndex()];
+ 	if (unary_input.GetVectorType() != VectorType::DICTIONARY_VECTOR) {
++#ifdef DUCKDB_REV2_PROF
++		dict_fsst::Rev2ProfExprDictEvent(3, 0);
++#endif
+ 		return false; // Not a dictionary
+ 	}
+ 
+@@ -91,6 +101,9 @@
+ 			// If the dictionary size is <= STANDARD_VECTOR_SIZE, we always do the optimization
+ 			// If it's greater, we only do the optimization if the chunk is more than 50% full
+ 			// This protects the optimization against selective filters
++#ifdef DUCKDB_REV2_PROF
++			dict_fsst::Rev2ProfExprDictEvent(0, input_dictionary_size);
++#endif
+ 			return false;
+ 		}
+ 
+@@ -125,6 +138,13 @@
+ 
+ 		output_dictionary = std::move(new_dictionary);
+ 		current_input_dictionary_id = input_dictionary_id;
++#ifdef DUCKDB_REV2_PROF
++		dict_fsst::Rev2ProfExprDictEvent(1, input_dictionary_size);
++#endif
++	} else {
++#ifdef DUCKDB_REV2_PROF
++		dict_fsst::Rev2ProfExprDictEvent(2, input_dictionary_size);
++#endif
+ 	}
+ 
+ 	// Result references the dictionary
+diff -ruN a/src/include/duckdb/storage/compression/dict_fsst/decompression.hpp b/src/include/duckdb/storage/compression/dict_fsst/decompression.hpp
+--- a/src/include/duckdb/storage/compression/dict_fsst/decompression.hpp	2026-12-12 05:17:16.000000000 +0800
++++ b/src/include/duckdb/storage/compression/dict_fsst/decompression.hpp	2026-12-15 18:31:02.916146090 +0800
+@@ -4,6 +4,7 @@
+ #include "duckdb/storage/buffer/buffer_handle.hpp"
+ #include "duckdb/storage/compression/compression_segment_reader.hpp"
+ #include "duckdb/storage/compression/dict_fsst/common.hpp"
++#include "duckdb/storage/compression/dict_fsst/rev2_prof.hpp"
+ #include "duckdb/storage/table/scan_state.hpp"
+ 
+ namespace duckdb {
+@@ -69,7 +70,7 @@
+ 	//! A string's offset from a running sum, restarted on a step back if allowed and cheap, else from all offsets
+ 	uint32_t GetStringOffset(idx_t string_number, bool allow_restart);
+ 	//! Unpacks the length of every string, which scans need; a few fetched strings only unpack the groups they use
+-	void LoadStringLengths();
++	void LoadStringLengths(bool from_ensure = false);
+ 	const uint32_t *GetStringLengthGroup(idx_t group_start);
+ 	uint32_t GetStringLength(idx_t dict_idx);
+ 	idx_t SumStringLengths(idx_t start, idx_t end);
+@@ -101,6 +102,50 @@
+ 	bool all_values_inlined = false;
+ 
+ 	unique_ptr<TableFilterCache> filter_cache;
++	//! Rev2: cumulative sparse-decoded rows in this segment scan state (for segment-aware policy)
++	idx_t cum_sparse_rows = 0;
++#ifdef DUCKDB_REV2_PROF
++	vector<uint8_t> prof_accessed;
++	bool prof_saw_le32 = false;
++	bool prof_saw_gt32 = false;
++	bool prof_built_dict = false;
++	uint8_t prof_active_site = 0;
++	uint8_t prof_build_site = 0;
++	bool prof_defer_slice_mark = false;
++	uint64_t prof_rows_accessed = 0;
++	uint64_t prof_sparse_decodes = 0;
++	uint64_t prof_sparse_vecs = 0;
++	uint64_t prof_dict_vecs = 0;
++	uint64_t prof_few_rows_true = 0;
++	uint64_t prof_few_rows_false = 0;
++	uint64_t prof_load_lengths_calls = 0;
++	uint64_t prof_offset_calls = 0;
++	uint64_t prof_offset_restarts = 0;
++	uint64_t prof_offsets_builds = 0;
++	uint64_t prof_length_group_unpacks = 0;
++	uint64_t prof_ns_selvec_unpack = 0;
++	uint64_t prof_ns_load_lengths = 0;
++	uint64_t prof_ns_offset_prefix = 0;
++	uint64_t prof_ns_offset_lazy = 0;
++	uint64_t prof_ns_sparse_fsst = 0;
++	uint64_t prof_ns_ensure_total = 0;
++	uint64_t prof_ns_ensure_lengths = 0;
++	uint64_t prof_ns_ensure_alloc = 0;
++	uint64_t prof_ns_ensure_fsst = 0;
++	uint64_t prof_ns_dict_lookup = 0;
++	uint64_t prof_ns_filter_cache = 0;
++
++	inline void ProfMarkAccessed(idx_t dict_idx) {
++		if (dict_idx == 0 || dict_idx >= layout.dict_count) {
++			return;
++		}
++		if (prof_accessed.empty()) {
++			prof_accessed.assign(layout.dict_count, 0);
++		}
++		prof_accessed[dict_idx] = 1;
++		prof_rows_accessed++;
++	}
++#endif
+ };
+ 
+ } // namespace dict_fsst
+diff -ruN a/src/include/duckdb/storage/compression/dict_fsst/rev2_config.hpp b/src/include/duckdb/storage/compression/dict_fsst/rev2_config.hpp
+--- a/src/include/duckdb/storage/compression/dict_fsst/rev2_config.hpp	1970-01-01 08:00:00.000000000 +0800
++++ b/src/include/duckdb/storage/compression/dict_fsst/rev2_config.hpp	2026-12-17 01:37:52.341070269 +0800
+@@ -0,0 +1,96 @@
++#pragma once
++
++#include "duckdb/common/bitpacking.hpp"
++#include "duckdb/common/constants.hpp"
++#include "duckdb/common/string_util.hpp"
++#include <cstdlib>
++#include <cstring>
++
++namespace duckdb {
++namespace dict_fsst {
++
++enum class Rev2Policy : uint8_t {
++	NATIVE = 0,
++	ALWAYS_SPARSE = 1,
++	ALWAYS_BUILD = 2,
++	CUTOFF = 3,
++	SEGMENT_AWARE = 4
++};
++
++enum class Rev2Eligibility : uint8_t {
++	NATIVE = 0,
++	ALL_DICT_FSST = 1
++};
++
++struct Rev2Config {
++	Rev2Policy policy = Rev2Policy::NATIVE;
++	Rev2Eligibility eligibility = Rev2Eligibility::NATIVE;
++	idx_t sparse_cutoff = 32;
++	idx_t few_rows_cutoff = BitpackingPrimitives::BITPACKING_ALGORITHM_GROUP_SIZE;
++	double seg_alpha = 1.0;
++	bool filter_native = false;
++	bool select_native = false;
++	bool disable_expr_dict_opt = false;
++};
++
++inline Rev2Config LoadRev2Config() {
++	Rev2Config cfg;
++	if (const char *p = std::getenv("REV2_POLICY")) {
++		string s = StringUtil::Lower(string(p));
++		if (s == "always_sparse") {
++			cfg.policy = Rev2Policy::ALWAYS_SPARSE;
++		} else if (s == "always_build") {
++			cfg.policy = Rev2Policy::ALWAYS_BUILD;
++		} else if (s == "cutoff") {
++			cfg.policy = Rev2Policy::CUTOFF;
++		} else if (s == "segment_aware") {
++			cfg.policy = Rev2Policy::SEGMENT_AWARE;
++		} else {
++			cfg.policy = Rev2Policy::NATIVE;
++		}
++	}
++	if (const char *e = std::getenv("REV2_ELIGIBILITY")) {
++		string s = StringUtil::Lower(string(e));
++		if (s == "all_dict") {
++			cfg.eligibility = Rev2Eligibility::ALL_DICT_FSST;
++		}
++	}
++	if (const char *sc = std::getenv("REV2_SPARSE_CUTOFF")) {
++		long long v = std::atoll(sc);
++		if (v < 0) {
++			v = 0;
++		}
++		cfg.sparse_cutoff = static_cast<idx_t>(v);
++	}
++	if (const char *fc = std::getenv("REV2_FEW_ROWS_CUTOFF")) {
++		long long v = std::atoll(fc);
++		if (v < 0) {
++			v = 0;
++		}
++		cfg.few_rows_cutoff = static_cast<idx_t>(v);
++	}
++	if (const char *a = std::getenv("REV2_SEG_ALPHA")) {
++		double v = std::atof(a);
++		if (v > 0.0) {
++			cfg.seg_alpha = v;
++		}
++	}
++	if (const char *fn = std::getenv("REV2_FILTER_NATIVE")) {
++		cfg.filter_native = (std::atoi(fn) != 0);
++	}
++	if (const char *sn = std::getenv("REV2_SELECT_NATIVE")) {
++		cfg.select_native = (std::atoi(sn) != 0);
++	}
++	if (const char *de = std::getenv("REV2_DISABLE_EXPR_DICT_OPT")) {
++		cfg.disable_expr_dict_opt = (std::atoi(de) != 0);
++	}
++	return cfg;
++}
++
++inline const Rev2Config &GetRev2Config() {
++	static const Rev2Config config = LoadRev2Config();
++	return config;
++}
++
++} // namespace dict_fsst
++} // namespace duckdb
+diff -ruN a/src/include/duckdb/storage/compression/dict_fsst/rev2_prof.hpp b/src/include/duckdb/storage/compression/dict_fsst/rev2_prof.hpp
+--- a/src/include/duckdb/storage/compression/dict_fsst/rev2_prof.hpp	1970-01-01 08:00:00.000000000 +0800
++++ b/src/include/duckdb/storage/compression/dict_fsst/rev2_prof.hpp	2026-12-17 01:37:52.345070329 +0800
+@@ -0,0 +1,54 @@
++#pragma once
++
++#include <cstdint>
++
++namespace duckdb {
++namespace dict_fsst {
++
++#ifdef DUCKDB_REV2_PROF
++
++struct Rev2SegmentProfRecord {
++	bool is_dict_fsst = false;
++	bool is_sparse_eligible = false;
++	bool built_dict = false;
++	uint8_t build_site = 0; // 1=scan, 2=select, 3=filter
++	bool saw_le32 = false;
++	bool saw_gt32 = false;
++	uint64_t dict_count = 0;
++	uint64_t segment_rows = 0;
++	uint64_t rows_accessed = 0;
++	uint64_t distinct_accessed = 0;
++	uint64_t ensure_decoded_entries = 0;
++	uint64_t sparse_decoded_entries = 0;
++	uint64_t wasted_ensure_entries = 0;
++	uint64_t ensure_decoded_bytes = 0;
++	uint64_t wasted_ensure_bytes = 0;
++	uint64_t sparse_copy_vectors = 0;
++	uint64_t dict_vector_emits = 0;
++	uint64_t few_rows_true_vecs = 0;
++	uint64_t few_rows_false_vecs = 0;
++	uint64_t load_lengths_calls = 0;
++	uint64_t offset_calls = 0;
++	uint64_t offset_restarts = 0;
++	uint64_t offsets_builds = 0;
++	uint64_t length_group_unpacks = 0;
++	uint64_t ns_selvec_unpack = 0;
++	uint64_t ns_load_lengths = 0;
++	uint64_t ns_offset_prefix = 0;
++	uint64_t ns_offset_lazy = 0;
++	uint64_t ns_sparse_fsst = 0;
++	uint64_t ns_ensure_total = 0;
++	uint64_t ns_ensure_lengths = 0;
++	uint64_t ns_ensure_alloc = 0;
++	uint64_t ns_ensure_fsst = 0;
++	uint64_t ns_dict_lookup = 0;
++	uint64_t ns_filter_cache = 0;
++};
++
++void Rev2ProfRecordSegment(const Rev2SegmentProfRecord &rec);
++void Rev2ProfExprDictEvent(uint8_t kind, uint64_t dict_size);
++
++#endif
++
++} // namespace dict_fsst
++} // namespace duckdb
+diff -ruN a/src/storage/compression/dict_fsst/CMakeLists.txt b/src/storage/compression/dict_fsst/CMakeLists.txt
+--- a/src/storage/compression/dict_fsst/CMakeLists.txt	2026-12-12 05:17:16.000000000 +0800
++++ b/src/storage/compression/dict_fsst/CMakeLists.txt	2026-12-15 17:46:38.818559984 +0800
+@@ -1,5 +1,5 @@
+ add_library_unity(duckdb_storage_compression_dict_fsst OBJECT analyze.cpp
+-                  compression.cpp decompression.cpp)
++                  compression.cpp decompression.cpp rev2_prof.cpp)
+ set(ALL_OBJECT_FILES
+     ${ALL_OBJECT_FILES} $<TARGET_OBJECTS:duckdb_storage_compression_dict_fsst>
+     PARENT_SCOPE)
+diff -ruN a/src/storage/compression/dict_fsst/decompression.cpp b/src/storage/compression/dict_fsst/decompression.cpp
+--- a/src/storage/compression/dict_fsst/decompression.cpp	2026-12-12 05:17:16.000000000 +0800
++++ b/src/storage/compression/dict_fsst/decompression.cpp	2026-12-15 21:25:55.926786279 +0800
+@@ -1,4 +1,8 @@
+ #include "duckdb/storage/compression/dict_fsst/decompression.hpp"
++#include "duckdb/storage/compression/dict_fsst/rev2_config.hpp"
++#ifdef DUCKDB_REV2_PROF
++#include <chrono>
++#endif
+ 
+ #include "duckdb/common/fsst.hpp"
+ #include "duckdb/common/vector/dictionary_vector.hpp"
+@@ -64,6 +68,71 @@
+ }
+ 
+ CompressedStringScanState::~CompressedStringScanState() {
++#ifdef DUCKDB_REV2_PROF
++	{
++		Rev2SegmentProfRecord rec;
++		const auto seg_rows = segment.count.load();
++		rec.is_dict_fsst = (layout.mode == DictFSSTMode::DICT_FSST);
++		rec.is_sparse_eligible = rec.is_dict_fsst && layout.dict_count >= 512 &&
++		                         idx_t(layout.dict_count) * 8 >= seg_rows;
++		rec.built_dict = prof_built_dict;
++		rec.build_site = prof_build_site;
++		rec.saw_le32 = prof_saw_le32;
++		rec.saw_gt32 = prof_saw_gt32;
++		rec.dict_count = layout.dict_count;
++		rec.segment_rows = seg_rows;
++		rec.rows_accessed = prof_rows_accessed;
++		rec.sparse_decoded_entries = prof_sparse_decodes;
++		uint64_t distinct_acc = 0;
++		if (!prof_accessed.empty()) {
++			for (idx_t i = 1; i < layout.dict_count; i++) {
++				distinct_acc += prof_accessed[i] ? 1ULL : 0ULL;
++			}
++		}
++		rec.distinct_accessed = distinct_acc;
++		if (prof_built_dict && layout.dict_count > 1) {
++			rec.ensure_decoded_entries = layout.dict_count - 1;
++			uint64_t wasted_e = 0;
++			uint64_t tot_b = 0;
++			uint64_t wasted_b = 0;
++			const string_t *dict_vals = dictionary ? FlatVector::GetData<string_t>(dictionary->data) : nullptr;
++			for (idx_t i = 1; i < layout.dict_count; i++) {
++				const uint64_t b = dict_vals ? dict_vals[i].GetSize()
++				                             : (i < string_lengths.size() ? string_lengths[i] : 0ULL);
++				tot_b += b;
++				const bool hit = !prof_accessed.empty() && prof_accessed[i] != 0;
++				if (!hit) {
++					wasted_e++;
++					wasted_b += b;
++				}
++			}
++			rec.wasted_ensure_entries = wasted_e;
++			rec.ensure_decoded_bytes = tot_b;
++			rec.wasted_ensure_bytes = wasted_b;
++		}
++		rec.sparse_copy_vectors = prof_sparse_vecs;
++		rec.dict_vector_emits = prof_dict_vecs;
++		rec.few_rows_true_vecs = prof_few_rows_true;
++		rec.few_rows_false_vecs = prof_few_rows_false;
++		rec.load_lengths_calls = prof_load_lengths_calls;
++		rec.offset_calls = prof_offset_calls;
++		rec.offset_restarts = prof_offset_restarts;
++		rec.offsets_builds = prof_offsets_builds;
++		rec.length_group_unpacks = prof_length_group_unpacks;
++		rec.ns_selvec_unpack = prof_ns_selvec_unpack;
++		rec.ns_load_lengths = prof_ns_load_lengths;
++		rec.ns_offset_prefix = prof_ns_offset_prefix;
++		rec.ns_offset_lazy = prof_ns_offset_lazy;
++		rec.ns_sparse_fsst = prof_ns_sparse_fsst;
++		rec.ns_ensure_total = prof_ns_ensure_total;
++		rec.ns_ensure_lengths = prof_ns_ensure_lengths;
++		rec.ns_ensure_alloc = prof_ns_ensure_alloc;
++		rec.ns_ensure_fsst = prof_ns_ensure_fsst;
++		rec.ns_dict_lookup = prof_ns_dict_lookup;
++		rec.ns_filter_cache = prof_ns_filter_cache;
++		Rev2ProfRecordSegment(rec);
++	}
++#endif
+ 	delete reinterpret_cast<duckdb_fsst_decoder_t *>(decoder);
+ }
+ 
+@@ -172,10 +241,14 @@
+ 	}
+ }
+ 
+-void CompressedStringScanState::LoadStringLengths() {
++void CompressedStringScanState::LoadStringLengths(bool from_ensure) {
+ 	if (!string_lengths.empty()) {
+ 		return;
+ 	}
++#ifdef DUCKDB_REV2_PROF
++	const auto _t0 = std::chrono::steady_clock::now();
++	prof_load_lengths_calls++;
++#endif
+ 	constexpr auto group_size = BitpackingPrimitives::BITPACKING_ALGORITHM_GROUP_SIZE;
+ 	string_lengths.resize(AlignValue<idx_t, group_size>(layout.dict_count));
+ 	BitpackingPrimitives::UnPackBufferWithFrame<uint32_t>(data_ptr_cast(string_lengths.data()),
+@@ -195,12 +268,26 @@
+ 	if (string_lengths[0] != 0) {
+ 		ThrowInvalidNullLength();
+ 	}
++#ifdef DUCKDB_REV2_PROF
++	const auto _dt = static_cast<uint64_t>(
++	    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _t0).count());
++	if (from_ensure) {
++		prof_ns_ensure_lengths += _dt;
++	} else {
++		prof_ns_load_lengths += _dt;
++	}
++#else
++	(void)from_ensure;
++#endif
+ }
+ 
+ const uint32_t *CompressedStringScanState::GetStringLengthGroup(idx_t group_start) {
+ 	D_ASSERT(group_start % BitpackingPrimitives::BITPACKING_ALGORITHM_GROUP_SIZE == 0 &&
+ 	         group_start < layout.dict_count);
+ 	if (string_length_group_start != group_start) {
++#ifdef DUCKDB_REV2_PROF
++		prof_length_group_unpacks++;
++#endif
+ 		BitpackingPrimitives::UnPackBlock<uint32_t>(data_ptr_cast(string_length_group),
+ 		                                            layout.string_lengths.data() +
+ 		                                                (group_start * layout.string_lengths_width) / 8,
+@@ -242,13 +329,24 @@
+ 	if (dictionary || layout.mode == DictFSSTMode::FSST_ONLY) {
+ 		return dictionary != nullptr;
+ 	}
+-	LoadStringLengths();
++#ifdef DUCKDB_REV2_PROF
++	const auto _te0 = std::chrono::steady_clock::now();
++#endif
++	LoadStringLengths(true);
++#ifdef DUCKDB_REV2_PROF
++	const auto _ta0 = std::chrono::steady_clock::now();
++#endif
+ 	dictionary = DictionaryVector::CreateReusableDictionary(segment.GetType(), layout.dict_count);
+ 	auto &dict_data = dictionary->data;
+ 	auto dict_child_data = FlatVector::GetDataMutable<string_t>(dict_data);
+ 	auto &validity = FlatVector::ValidityMutable(dict_data);
+ 	D_ASSERT(layout.dict_count >= 1);
+ 	validity.SetInvalid(0);
++#ifdef DUCKDB_REV2_PROF
++	const auto _tf0 = std::chrono::steady_clock::now();
++	prof_ns_ensure_alloc += static_cast<uint64_t>(
++	    std::chrono::duration_cast<std::chrono::nanoseconds>(_tf0 - _ta0).count());
++#endif
+ 
+ 	uint32_t offset = 0;
+ 	for (uint32_t i = 0; i < layout.dict_count; i++) {
+@@ -257,30 +355,60 @@
+ 		dict_child_data[i] = FetchStringFromDict(dict_data, offset, i);
+ 		offset += string_len;
+ 	}
++#ifdef DUCKDB_REV2_PROF
++	const auto _te1 = std::chrono::steady_clock::now();
++	prof_ns_ensure_fsst += static_cast<uint64_t>(
++	    std::chrono::duration_cast<std::chrono::nanoseconds>(_te1 - _tf0).count());
++	prof_ns_ensure_total += static_cast<uint64_t>(
++	    std::chrono::duration_cast<std::chrono::nanoseconds>(_te1 - _te0).count());
++	prof_built_dict = true;
++	prof_build_site = prof_active_site;
++#endif
+ 	return true;
+ }
+ 
+ uint32_t CompressedStringScanState::GetStringOffset(idx_t string_number, bool allow_restart) {
+ 	D_ASSERT(string_number < layout.dict_count);
++#ifdef DUCKDB_REV2_PROF
++	prof_offset_calls++;
++#endif
+ 	if (!string_offsets.empty()) {
+ 		return string_offsets[string_number];
+ 	}
+ 	if (string_number < decompress_position) {
+ 		if (!allow_restart || summed_lengths >= layout.dict_count) {
+ 			LoadStringLengths();
++#ifdef DUCKDB_REV2_PROF
++			const auto _tp0 = std::chrono::steady_clock::now();
++			prof_offsets_builds++;
++#endif
+ 			string_offsets.resize(layout.dict_count);
+ 			uint32_t offset = 0;
+-			for (uint32_t i = 0; i < layout.dict_count; i++) {
++			for (idx_t i = 0; i < layout.dict_count; i++) {
+ 				string_offsets[i] = offset;
+ 				offset += string_lengths[i];
+ 			}
++#ifdef DUCKDB_REV2_PROF
++			prof_ns_offset_prefix += static_cast<uint64_t>(
++			    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tp0).count());
++#endif
+ 			return string_offsets[string_number];
+ 		}
++#ifdef DUCKDB_REV2_PROF
++		prof_offset_restarts++;
++#endif
+ 		decompress_position = 0;
+ 		decompress_offset = 0;
+ 	}
++#ifdef DUCKDB_REV2_PROF
++	const auto _tl0 = std::chrono::steady_clock::now();
++#endif
+ 	// lengths read group by group are not validated up front, so bound each offset as LoadStringLengths does
+ 	const auto offset = decompress_offset + SumStringLengths(decompress_position, string_number);
++#ifdef DUCKDB_REV2_PROF
++	prof_ns_offset_lazy += static_cast<uint64_t>(
++	    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tl0).count());
++#endif
+ 	if (offset > layout.dictionary.Size()) {
+ 		ThrowStringLengthsOutOfBounds();
+ 	}
+@@ -298,6 +426,9 @@
+ 		return *FlatVector::IncrementalSelectionVector();
+ 	}
+ 	default: {
++#ifdef DUCKDB_REV2_PROF
++		const auto _tsv0 = std::chrono::steady_clock::now();
++#endif
+ 		// Handling non-bitpacking-group-aligned start values;
+ 		idx_t start_offset = start % BitpackingPrimitives::BITPACKING_ALGORITHM_GROUP_SIZE;
+ 
+@@ -331,6 +462,10 @@
+ 		if (has_invalid_index) {
+ 			ThrowDictionaryIndexOutOfBounds();
+ 		}
++#ifdef DUCKDB_REV2_PROF
++		prof_ns_selvec_unpack += static_cast<uint64_t>(
++		    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tsv0).count());
++#endif
+ 
+ 		return *sel_vec;
+ 	}
+@@ -360,7 +495,14 @@
+ 	auto result_data = FlatVector::Writer<string_t>(result, sel_count, result_offset);
+ 	if (string_scan_type == StringScanType::COPY_STRINGS) {
+ 		// a select of many rows unpacks every length up front and computes all offsets on its first step back
+-		const bool few_rows = sel_count < BitpackingPrimitives::BITPACKING_ALGORITHM_GROUP_SIZE;
++		const bool few_rows = sel_count < GetRev2Config().few_rows_cutoff;
++#ifdef DUCKDB_REV2_PROF
++		if (few_rows) {
++			prof_few_rows_true++;
++		} else {
++			prof_few_rows_false++;
++		}
++#endif
+ 		if (!few_rows) {
+ 			LoadStringLengths();
+ 		}
+@@ -370,10 +512,23 @@
+ 				result_data.WriteNull();
+ 				continue;
+ 			}
+-			result_data.WriteStringRef(FetchStringFromDict(result, GetStringOffset(string_number, few_rows),
+-			                                               string_number, StringScanType::COPY_STRINGS));
++			const auto dict_off = GetStringOffset(string_number, few_rows);
++#ifdef DUCKDB_REV2_PROF
++			ProfMarkAccessed(string_number);
++			prof_sparse_decodes++;
++			const auto _tfs0 = std::chrono::steady_clock::now();
++#endif
++			auto val = FetchStringFromDict(result, dict_off, string_number, StringScanType::COPY_STRINGS);
++#ifdef DUCKDB_REV2_PROF
++			prof_ns_sparse_fsst += static_cast<uint64_t>(
++			    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tfs0).count());
++#endif
++			result_data.WriteStringRef(val);
+ 		}
+ 	} else if (EnsureDictionary()) {
++#ifdef DUCKDB_REV2_PROF
++		const auto _tdl0 = std::chrono::steady_clock::now();
++#endif
+ 		// We have prepared the full dictionary, we can reference these strings directly
+ 		auto dictionary_values = FlatVector::GetData<string_t>(dictionary->data);
+ 		for (idx_t i = 0; i < sel_count; i++) {
+@@ -383,8 +538,15 @@
+ 				result_data.WriteNull();
+ 				continue;
+ 			}
++#ifdef DUCKDB_REV2_PROF
++			ProfMarkAccessed(string_number);
++#endif
+ 			result_data.WriteStringRef(dictionary_values[string_number]);
+ 		}
++#ifdef DUCKDB_REV2_PROF
++		prof_ns_dict_lookup += static_cast<uint64_t>(
++		    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tdl0).count());
++#endif
+ 	} else {
+ 		LoadStringLengths();
+ 		for (idx_t i = 0; i < sel_count; i++) {
+@@ -400,7 +562,17 @@
+ 			for (; decompress_position < string_number; decompress_position++) {
+ 				decompress_offset += string_lengths[decompress_position];
+ 			}
+-			result_data.WriteStringRef(FetchStringFromDict(result, decompress_offset, string_number));
++#ifdef DUCKDB_REV2_PROF
++			ProfMarkAccessed(string_number);
++			prof_sparse_decodes++;
++			const auto _tfs0 = std::chrono::steady_clock::now();
++#endif
++			auto val = FetchStringFromDict(result, decompress_offset, string_number);
++#ifdef DUCKDB_REV2_PROF
++			prof_ns_sparse_fsst += static_cast<uint64_t>(
++			    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tfs0).count());
++#endif
++			result_data.WriteStringRef(val);
+ 		}
+ 	}
+ }
+@@ -420,6 +592,10 @@
+ 	D_ASSERT(layout.mode != DictFSSTMode::FSST_ONLY);
+ 	D_ASSERT(sel_count <= vector_count / 64);
+ 	EnsureDictionary();
++#ifdef DUCKDB_REV2_PROF
++	const auto _tdv0 = std::chrono::steady_clock::now();
++	prof_dict_vecs++;
++#endif
+ 	SelectionVector selected_indices(MaxValue<idx_t>(sel_count, 1));
+ 	constexpr auto group_size = BitpackingPrimitives::BITPACKING_ALGORITHM_GROUP_SIZE;
+ 	uint32_t group[group_size];
+@@ -438,12 +614,19 @@
+ 		}
+ 		const auto index = group[row - group_start];
+ 		invalid_index |= index >= layout.dict_count;
++#ifdef DUCKDB_REV2_PROF
++		ProfMarkAccessed(index);
++#endif
+ 		selected_indices.set_index(i, index);
+ 	}
+ 	if (invalid_index) {
+ 		ThrowDictionaryIndexOutOfBounds();
+ 	}
+ 	result.Dictionary(dictionary, selected_indices, sel_count);
++#ifdef DUCKDB_REV2_PROF
++	prof_ns_dict_lookup += static_cast<uint64_t>(
++	    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tdv0).count());
++#endif
+ }
+ 
+ void CompressedStringScanState::ScanToDictionaryVector(ColumnSegment &segment, Vector &result, idx_t result_offset,
+@@ -452,6 +635,14 @@
+ 	D_ASSERT(result_offset == 0);
+ 
+ 	auto &selvec = GetSelVec(start, scan_count);
++#ifdef DUCKDB_REV2_PROF
++	prof_dict_vecs++;
++	if (!prof_defer_slice_mark) {
++		for (idx_t i = 0; i < scan_count; i++) {
++			ProfMarkAccessed(selvec.get_index(i));
++		}
++	}
++#endif
+ 	result.Dictionary(dictionary, selvec, scan_count);
+ 	result.Verify();
+ }
+diff -ruN a/src/storage/compression/dict_fsst/rev2_prof.cpp b/src/storage/compression/dict_fsst/rev2_prof.cpp
+--- a/src/storage/compression/dict_fsst/rev2_prof.cpp	1970-01-01 08:00:00.000000000 +0800
++++ b/src/storage/compression/dict_fsst/rev2_prof.cpp	2026-12-17 01:38:18.945468608 +0800
+@@ -0,0 +1,245 @@
++#include "duckdb/storage/compression/dict_fsst/rev2_prof.hpp"
++
++#ifdef DUCKDB_REV2_PROF
++#include <atomic>
++#include <cstdlib>
++#include <fstream>
++#include <mutex>
++
++namespace duckdb {
++namespace dict_fsst {
++
++namespace {
++
++struct Rev2ProfAggregate {
++	std::mutex mu;
++	uint64_t segments_total = 0;
++	uint64_t segments_dict_fsst = 0;
++	uint64_t segments_sparse_eligible = 0;
++	uint64_t segments_built = 0;
++	uint64_t segments_built_eligible = 0;
++	uint64_t builds_from_scan = 0;
++	uint64_t builds_from_select = 0;
++	uint64_t builds_from_filter = 0;
++	uint64_t segments_straddling_32 = 0;
++	uint64_t segments_with_access = 0;
++	uint64_t segments_built_with_access = 0;
++
++	uint64_t total_dict_count_built = 0;
++	uint64_t rows_accessed = 0;
++	uint64_t distinct_accessed = 0;
++	uint64_t distinct_accessed_in_built = 0;
++	uint64_t ensure_decoded_entries = 0;
++	uint64_t sparse_decoded_entries = 0;
++	uint64_t wasted_ensure_entries = 0;
++	uint64_t ensure_decoded_bytes = 0;
++	uint64_t wasted_ensure_bytes = 0;
++
++	uint64_t sparse_copy_vectors = 0;
++	uint64_t dict_vector_emits = 0;
++	uint64_t few_rows_true_vecs = 0;
++	uint64_t few_rows_false_vecs = 0;
++	uint64_t load_lengths_calls = 0;
++	uint64_t offset_calls = 0;
++	uint64_t offset_restarts = 0;
++	uint64_t offsets_builds = 0;
++	uint64_t length_group_unpacks = 0;
++
++	uint64_t ns_selvec_unpack = 0;
++	uint64_t ns_load_lengths = 0;
++	uint64_t ns_offset_prefix = 0;
++	uint64_t ns_offset_lazy = 0;
++	uint64_t ns_sparse_fsst = 0;
++	uint64_t ns_ensure_total = 0;
++	uint64_t ns_ensure_lengths = 0;
++	uint64_t ns_ensure_alloc = 0;
++	uint64_t ns_ensure_fsst = 0;
++	uint64_t ns_dict_lookup = 0;
++	uint64_t ns_filter_cache = 0;
++	std::atomic<uint64_t> expr_dict_opt_fill_skips {0};
++	std::atomic<uint64_t> expr_dict_opt_builds {0};
++	std::atomic<uint64_t> expr_dict_opt_entries_eval {0};
++	std::atomic<uint64_t> expr_dict_opt_cache_hits {0};
++	std::atomic<uint64_t> expr_dict_opt_non_dict_input {0};
++
++	// Segment-level A_prep buckets (for segments with distinct_accessed > 0)
++	// [0]: <=1, [1]: (1,2], [2]: (2,4], [3]: (4,10], [4]: (10,50], [5]: >50
++	uint64_t aprep_buckets_all[6] = {0, 0, 0, 0, 0, 0};
++	uint64_t aprep_buckets_built[6] = {0, 0, 0, 0, 0, 0};
++
++	static int BucketOf(double a) {
++		if (a <= 1.0 + 1e-9) return 0;
++		if (a <= 2.0) return 1;
++		if (a <= 4.0) return 2;
++		if (a <= 10.0) return 3;
++		if (a <= 50.0) return 4;
++		return 5;
++	}
++
++	void Add(const Rev2SegmentProfRecord &r) {
++		std::lock_guard<std::mutex> lk(mu);
++		segments_total++;
++		if (r.is_dict_fsst) segments_dict_fsst++;
++		if (r.is_sparse_eligible) segments_sparse_eligible++;
++		if (r.built_dict) {
++			segments_built++;
++			total_dict_count_built += r.dict_count;
++			if (r.is_sparse_eligible) segments_built_eligible++;
++			if (r.build_site == 1) builds_from_scan++;
++			else if (r.build_site == 2) builds_from_select++;
++			else if (r.build_site == 3) builds_from_filter++;
++		}
++		if (r.saw_le32 && r.saw_gt32) segments_straddling_32++;
++
++		rows_accessed += r.rows_accessed;
++		distinct_accessed += r.distinct_accessed;
++		ensure_decoded_entries += r.ensure_decoded_entries;
++		sparse_decoded_entries += r.sparse_decoded_entries;
++		wasted_ensure_entries += r.wasted_ensure_entries;
++		ensure_decoded_bytes += r.ensure_decoded_bytes;
++		wasted_ensure_bytes += r.wasted_ensure_bytes;
++
++		sparse_copy_vectors += r.sparse_copy_vectors;
++		dict_vector_emits += r.dict_vector_emits;
++		few_rows_true_vecs += r.few_rows_true_vecs;
++		few_rows_false_vecs += r.few_rows_false_vecs;
++		load_lengths_calls += r.load_lengths_calls;
++		offset_calls += r.offset_calls;
++		offset_restarts += r.offset_restarts;
++		offsets_builds += r.offsets_builds;
++		length_group_unpacks += r.length_group_unpacks;
++
++		ns_selvec_unpack += r.ns_selvec_unpack;
++		ns_load_lengths += r.ns_load_lengths;
++		ns_offset_prefix += r.ns_offset_prefix;
++		ns_offset_lazy += r.ns_offset_lazy;
++		ns_sparse_fsst += r.ns_sparse_fsst;
++		ns_ensure_total += r.ns_ensure_total;
++		ns_ensure_lengths += r.ns_ensure_lengths;
++		ns_ensure_alloc += r.ns_ensure_alloc;
++		ns_ensure_fsst += r.ns_ensure_fsst;
++		ns_dict_lookup += r.ns_dict_lookup;
++		ns_filter_cache += r.ns_filter_cache;
++
++		if (r.distinct_accessed > 0) {
++			segments_with_access++;
++			const double total_dec = static_cast<double>(r.ensure_decoded_entries + r.sparse_decoded_entries);
++			const double aprep = total_dec / static_cast<double>(r.distinct_accessed);
++			aprep_buckets_all[BucketOf(aprep)]++;
++			if (r.built_dict) {
++				segments_built_with_access++;
++				distinct_accessed_in_built += r.distinct_accessed;
++				aprep_buckets_built[BucketOf(aprep)]++;
++			}
++		}
++	}
++
++	~Rev2ProfAggregate() {
++		const char *out_path = std::getenv("REV2_PROF_OUT");
++		if (!out_path || !out_path[0]) {
++			return;
++		}
++		std::lock_guard<std::mutex> lk(mu);
++		std::ofstream os(out_path);
++		if (!os) {
++			return;
++		}
++		const uint64_t total_decoded = ensure_decoded_entries + sparse_decoded_entries;
++		const double aprep_global = distinct_accessed > 0
++		                                ? static_cast<double>(total_decoded) / static_cast<double>(distinct_accessed)
++		                                : 0.0;
++		const double aprep_built = distinct_accessed_in_built > 0
++		                               ? static_cast<double>(ensure_decoded_entries) /
++		                                     static_cast<double>(distinct_accessed_in_built)
++		                               : 0.0;
++		const double row_reuse = distinct_accessed > 0
++		                             ? static_cast<double>(rows_accessed) / static_cast<double>(distinct_accessed)
++		                             : 0.0;
++		os << "{\n";
++		os << "  \"segments_total\": " << segments_total << ",\n";
++		os << "  \"segments_dict_fsst\": " << segments_dict_fsst << ",\n";
++		os << "  \"segments_sparse_eligible\": " << segments_sparse_eligible << ",\n";
++		os << "  \"segments_built\": " << segments_built << ",\n";
++		os << "  \"segments_built_eligible\": " << segments_built_eligible << ",\n";
++		os << "  \"builds_from_scan\": " << builds_from_scan << ",\n";
++		os << "  \"builds_from_select\": " << builds_from_select << ",\n";
++		os << "  \"builds_from_filter\": " << builds_from_filter << ",\n";
++		os << "  \"segments_straddling_32\": " << segments_straddling_32 << ",\n";
++		os << "  \"segments_with_access\": " << segments_with_access << ",\n";
++		os << "  \"segments_built_with_access\": " << segments_built_with_access << ",\n";
++		os << "  \"total_dict_count_built\": " << total_dict_count_built << ",\n";
++		os << "  \"rows_accessed\": " << rows_accessed << ",\n";
++		os << "  \"distinct_accessed\": " << distinct_accessed << ",\n";
++		os << "  \"distinct_accessed_in_built\": " << distinct_accessed_in_built << ",\n";
++		os << "  \"ensure_decoded_entries\": " << ensure_decoded_entries << ",\n";
++		os << "  \"sparse_decoded_entries\": " << sparse_decoded_entries << ",\n";
++		os << "  \"total_decoded_entries\": " << total_decoded << ",\n";
++		os << "  \"wasted_ensure_entries\": " << wasted_ensure_entries << ",\n";
++		os << "  \"ensure_decoded_bytes\": " << ensure_decoded_bytes << ",\n";
++		os << "  \"wasted_ensure_bytes\": " << wasted_ensure_bytes << ",\n";
++		os << "  \"a_prep_global\": " << aprep_global << ",\n";
++		os << "  \"a_prep_built\": " << aprep_built << ",\n";
++		os << "  \"row_reuse_factor\": " << row_reuse << ",\n";
++		os << "  \"sparse_copy_vectors\": " << sparse_copy_vectors << ",\n";
++		os << "  \"dict_vector_emits\": " << dict_vector_emits << ",\n";
++		os << "  \"few_rows_true_vecs\": " << few_rows_true_vecs << ",\n";
++		os << "  \"few_rows_false_vecs\": " << few_rows_false_vecs << ",\n";
++		os << "  \"load_lengths_calls\": " << load_lengths_calls << ",\n";
++		os << "  \"offset_calls\": " << offset_calls << ",\n";
++		os << "  \"offset_restarts\": " << offset_restarts << ",\n";
++		os << "  \"offsets_builds\": " << offsets_builds << ",\n";
++		os << "  \"length_group_unpacks\": " << length_group_unpacks << ",\n";
++		os << "  \"ns_selvec_unpack\": " << ns_selvec_unpack << ",\n";
++		os << "  \"ns_load_lengths\": " << ns_load_lengths << ",\n";
++		os << "  \"ns_offset_prefix\": " << ns_offset_prefix << ",\n";
++		os << "  \"ns_offset_lazy\": " << ns_offset_lazy << ",\n";
++		os << "  \"ns_sparse_fsst\": " << ns_sparse_fsst << ",\n";
++		os << "  \"ns_ensure_total\": " << ns_ensure_total << ",\n";
++		os << "  \"ns_ensure_lengths\": " << ns_ensure_lengths << ",\n";
++		os << "  \"ns_ensure_alloc\": " << ns_ensure_alloc << ",\n";
++		os << "  \"ns_ensure_fsst\": " << ns_ensure_fsst << ",\n";
++		os << "  \"ns_dict_lookup\": " << ns_dict_lookup << ",\n";
++		os << "  \"ns_filter_cache\": " << ns_filter_cache << ",\n";
++		os << "  \"aprep_buckets_all\": [" << aprep_buckets_all[0] << "," << aprep_buckets_all[1] << ","
++		   << aprep_buckets_all[2] << "," << aprep_buckets_all[3] << "," << aprep_buckets_all[4] << ","
++		   << aprep_buckets_all[5] << "],\n";
++		os << "  \"aprep_buckets_built\": [" << aprep_buckets_built[0] << "," << aprep_buckets_built[1] << ","
++		   << aprep_buckets_built[2] << "," << aprep_buckets_built[3] << "," << aprep_buckets_built[4] << ","
++		   << aprep_buckets_built[5] << "],\n";
++		os << "  \"expr_dict_opt_fill_skips\": " << expr_dict_opt_fill_skips.load(std::memory_order_relaxed) << ",\n";
++		os << "  \"expr_dict_opt_builds\": " << expr_dict_opt_builds.load(std::memory_order_relaxed) << ",\n";
++		os << "  \"expr_dict_opt_entries_eval\": " << expr_dict_opt_entries_eval.load(std::memory_order_relaxed) << ",\n";
++		os << "  \"expr_dict_opt_cache_hits\": " << expr_dict_opt_cache_hits.load(std::memory_order_relaxed) << ",\n";
++		os << "  \"expr_dict_opt_non_dict_input\": " << expr_dict_opt_non_dict_input.load(std::memory_order_relaxed) << "\n";
++		os << "}\n";
++	}
++};
++
++Rev2ProfAggregate &GetProfAggregate() {
++	static Rev2ProfAggregate agg;
++	return agg;
++}
++
++} // namespace
++
++void Rev2ProfRecordSegment(const Rev2SegmentProfRecord &rec) {
++	GetProfAggregate().Add(rec);
++}
++
++void Rev2ProfExprDictEvent(uint8_t kind, uint64_t dict_size) {
++	auto &agg = GetProfAggregate();
++	if (kind == 0) {
++		agg.expr_dict_opt_fill_skips.fetch_add(1, std::memory_order_relaxed);
++	} else if (kind == 1) {
++		agg.expr_dict_opt_builds.fetch_add(1, std::memory_order_relaxed);
++		agg.expr_dict_opt_entries_eval.fetch_add(dict_size, std::memory_order_relaxed);
++	} else if (kind == 2) {
++		agg.expr_dict_opt_cache_hits.fetch_add(1, std::memory_order_relaxed);
++	} else if (kind == 3) {
++		agg.expr_dict_opt_non_dict_input.fetch_add(1, std::memory_order_relaxed);
++	}
++}
++
++} // namespace dict_fsst
++} // namespace duckdb
++#endif
+diff -ruN a/src/storage/compression/dict_fsst.cpp b/src/storage/compression/dict_fsst.cpp
+--- a/src/storage/compression/dict_fsst.cpp	2026-12-12 05:17:16.000000000 +0800
++++ b/src/storage/compression/dict_fsst.cpp	2026-12-17 01:37:52.345070329 +0800
+@@ -2,6 +2,10 @@
+ #include "duckdb/storage/compression/dict_fsst/analyze.hpp"
+ #include "duckdb/storage/compression/dict_fsst/compression.hpp"
+ #include "duckdb/storage/compression/dict_fsst/decompression.hpp"
++#include "duckdb/storage/compression/dict_fsst/rev2_config.hpp"
++#ifdef DUCKDB_REV2_PROF
++#include <chrono>
++#endif
+ #include "duckdb/function/compression/compression.hpp"
+ #include "duckdb/function/compression_function.hpp"
+ #include "duckdb/common/vector/dictionary_vector.hpp"
+@@ -135,6 +139,9 @@
+ 	auto &scan_state = state.scan_state->Cast<CompressedStringScanState>();
+ 
+ 	auto start = state.GetPositionInSegment();
++#ifdef DUCKDB_REV2_PROF
++	scan_state.prof_active_site = 1;
++#endif
+ 	if (!ALLOW_DICT_VECTORS || !scan_state.AllowDictionaryScan(scan_count)) {
+ 		scan_state.ScanToFlatVector(result, result_offset, start, scan_count, state.string_scan_type);
+ 	} else {
+@@ -150,10 +157,51 @@
+ //===--------------------------------------------------------------------===//
+ // Select
+ //===--------------------------------------------------------------------===//
++static bool IsSparseEligible(const ColumnSegment &segment, const CompressedStringScanState &scan_state,
++                             const Rev2Config &cfg) {
++	if (scan_state.layout.mode != DictFSSTMode::DICT_FSST) {
++		return false;
++	}
++	if (cfg.eligibility == Rev2Eligibility::ALL_DICT_FSST) {
++		return true;
++	}
++	return scan_state.layout.dict_count >= 512 && idx_t(scan_state.layout.dict_count) * 8 >= segment.count.load();
++}
++
+ static bool PreferSparseDictionary(const ColumnSegment &segment, const CompressedStringScanState &scan_state,
+-                                   idx_t vector_count, idx_t sel_count) {
+-	return scan_state.layout.mode == DictFSSTMode::DICT_FSST && scan_state.layout.dict_count >= 512 &&
+-	       idx_t(scan_state.layout.dict_count) * 8 >= segment.count.load() && sel_count <= vector_count / 64;
++                                   idx_t vector_count, idx_t sel_count, bool is_filter = false) {
++	const auto &cfg = GetRev2Config();
++	if (!IsSparseEligible(segment, scan_state, cfg)) {
++		return false;
++	}
++	if (is_filter && cfg.filter_native) {
++		return sel_count <= vector_count / 64;
++	}
++	if (!is_filter && cfg.select_native) {
++		return sel_count <= vector_count / 64;
++	}
++	switch (cfg.policy) {
++	case Rev2Policy::NATIVE:
++		return sel_count <= vector_count / 64;
++	case Rev2Policy::ALWAYS_SPARSE:
++		return true;
++	case Rev2Policy::ALWAYS_BUILD:
++		return false;
++	case Rev2Policy::CUTOFF:
++		if (cfg.sparse_cutoff >= STANDARD_VECTOR_SIZE) {
++			return true;
++		}
++		if (cfg.sparse_cutoff == 0) {
++			return false;
++		}
++		return sel_count * STANDARD_VECTOR_SIZE <= cfg.sparse_cutoff * vector_count;
++	case Rev2Policy::SEGMENT_AWARE: {
++		const idx_t buy_threshold = MaxValue<idx_t>(
++		    1, static_cast<idx_t>(cfg.seg_alpha * static_cast<double>(scan_state.layout.dict_count)));
++		return scan_state.cum_sparse_rows + sel_count < buy_threshold;
++	}
++	}
++	return sel_count <= vector_count / 64;
+ }
+ 
+ void DictFSSTSelect(ColumnSegment &segment, ColumnScanState &state, idx_t vector_count, Vector &result,
+@@ -161,7 +209,21 @@
+ 	D_ASSERT(sel_count <= vector_count);
+ 	D_ASSERT(sel_count == 0 || sel.get_index(sel_count - 1) < vector_count);
+ 	auto &scan_state = state.scan_state->Cast<CompressedStringScanState>();
++#ifdef DUCKDB_REV2_PROF
++	scan_state.prof_active_site = 2;
++	if (sel_count > 0) {
++		if (sel_count <= vector_count / 64) {
++			scan_state.prof_saw_le32 = true;
++		} else {
++			scan_state.prof_saw_gt32 = true;
++		}
++	}
++#endif
+ 	if (!scan_state.dictionary && PreferSparseDictionary(segment, scan_state, vector_count, sel_count)) {
++		scan_state.cum_sparse_rows += sel_count;
++#ifdef DUCKDB_REV2_PROF
++		scan_state.prof_sparse_vecs++;
++#endif
+ 		scan_state.Select(result, result_offset, state.GetPositionInSegment(), sel, sel_count,
+ 		                  StringScanType::COPY_STRINGS);
+ 		return;
+@@ -170,7 +232,18 @@
+ 		if (sel_count <= vector_count / 64) {
+ 			scan_state.SelectToDictionaryVector(result, state.GetPositionInSegment(), vector_count, sel, sel_count);
+ 		} else {
++#ifdef DUCKDB_REV2_PROF
++			scan_state.prof_defer_slice_mark = true;
++			DictFSSTCompressionStorage::StringScan(segment, state, vector_count, result);
++			scan_state.prof_defer_slice_mark = false;
++			if (scan_state.sel_vec) {
++				for (idx_t i = 0; i < sel_count; i++) {
++					scan_state.ProfMarkAccessed(scan_state.sel_vec->get_index(sel.get_index(i)));
++				}
++			}
++#else
+ 			DictFSSTCompressionStorage::StringScan(segment, state, vector_count, result);
++#endif
+ 			result.Slice(sel, sel_count);
+ 		}
+ 		return;
+@@ -187,9 +260,25 @@
+ 	D_ASSERT(sel_count <= vector_count);
+ 	auto &scan_state = state.scan_state->Cast<CompressedStringScanState>();
+ 	auto start = state.GetPositionInSegment();
+-	const bool sparse_dictionary = PreferSparseDictionary(segment, scan_state, vector_count, sel_count) &&
++#ifdef DUCKDB_REV2_PROF
++	scan_state.prof_active_site = 3;
++	if (sel_count > 0) {
++		if (sel_count <= vector_count / 64) {
++			scan_state.prof_saw_le32 = true;
++		} else {
++			scan_state.prof_saw_gt32 = true;
++		}
++	}
++#endif
++	const bool sparse_dictionary = PreferSparseDictionary(segment, scan_state, vector_count, sel_count, true) &&
+ 	                               (!scan_state.filter_cache || !scan_state.filter_cache->IsValidFor(filter_state));
+ 	if (sparse_dictionary || (scan_state.layout.mode == DictFSSTMode::FSST_ONLY && sel_count <= vector_count / 2)) {
++		if (sparse_dictionary && !scan_state.dictionary) {
++			scan_state.cum_sparse_rows += sel_count;
++#ifdef DUCKDB_REV2_PROF
++			scan_state.prof_sparse_vecs++;
++#endif
++		}
+ 		SelectionVector input_rows(sel_count);
+ 		SelectionVector compact_sel(sel_count);
+ 		for (idx_t i = 0; i < sel_count; i++) {
+@@ -211,6 +300,9 @@
+ 		if (scan_state.dictionary) {
+ 			StringVector::AddHeapReference(result, scan_state.dictionary->data);
+ 		}
++		if (!sel.data()) {
++			sel.Initialize(vector_count);
++		}
+ 		auto values = decoded.Values<string_t>();
+ 		auto writer = FlatVector::Writer<string_t>(result, vector_count);
+ 		idx_t survivor = 0;
+@@ -231,13 +323,26 @@
+ 		return;
+ 	}
+ 	if (scan_state.AllowDictionaryScan(vector_count)) {
++#ifdef DUCKDB_REV2_PROF
++		const auto _tfc0 = std::chrono::steady_clock::now();
++		scan_state.prof_dict_vecs++;
++#endif
+ 		if (!scan_state.filter_cache || !scan_state.filter_cache->IsValidFor(filter_state)) {
+ 			scan_state.filter_cache =
+ 			    filter_state.CreateCache(scan_state.dictionary->data, scan_state.layout.dict_count);
+ 		}
+ 		const auto &dict_sel = scan_state.GetSelVec(start, vector_count);
++#ifdef DUCKDB_REV2_PROF
++		for (idx_t i = 0; i < sel_count; i++) {
++			scan_state.ProfMarkAccessed(dict_sel.get_index(sel.get_index(i)));
++		}
++#endif
+ 		scan_state.filter_cache->Filter(dict_sel, sel, sel_count);
+ 		result.Dictionary(scan_state.dictionary, dict_sel, vector_count);
++#ifdef DUCKDB_REV2_PROF
++		scan_state.prof_ns_filter_cache += static_cast<uint64_t>(
++		    std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - _tfc0).count());
++#endif
+ 		return;
+ 	}
+ 	// fallback: scan + filter

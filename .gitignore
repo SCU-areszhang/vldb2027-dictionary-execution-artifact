@@ -1,0 +1,15 @@
+# macOS / OS metadata
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Generated experiment figures (rebuilt by reproduce_tier1.sh)
+figures/
+
+# Local DuckDB Tier-2 build outputs
+build_duckdb_v5/

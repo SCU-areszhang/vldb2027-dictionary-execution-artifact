@@ -1,0 +1,17 @@
+case,arm,suffix,first_build,submitted,sparse,expr_builds,hits,inner_scan,inner_select
+P02a-01,native,thin,1,1145,0,4,60,1,0
+P02a-01,sparse,thin,,1145,1145,0,0,0,0
+P02a-01,fixed1025,thin,,1145,1145,0,0,0,0
+P02a-01,budget,thin,,1145,1145,0,0,0,0
+P02a-01,native,dense,1,27905,0,4,60,1,0
+P02a-01,sparse,dense,,27905,27905,0,0,0,0
+P02a-01,fixed1025,dense,2,27905,1025,4,56,1,0
+P02a-01,budget,dense,5,27905,6401,4,44,1,0
+P02b-01,native,thin,1,1145,0,4,60,1,0
+P02b-01,sparse,thin,,1145,1145,0,0,0,0
+P02b-01,fixed1025,thin,,1145,1145,0,0,0,0
+P02b-01,budget,thin,,1145,1145,0,0,0,0
+P02b-01,native,dense,1,16400,0,4,60,1,0
+P02b-01,sparse,dense,,16400,16400,0,0,0,0
+P02b-01,fixed1025,dense,,16400,16400,0,0,0,0
+P02b-01,budget,dense,2,16400,1025,4,56,1,0

@@ -1,0 +1,3390 @@
+{
+  "experiment": "S1_eq2_out_of_sample_validation",
+  "n_blocks": 10,
+  "threads": 1,
+  "physcpubind": "0",
+  "warmups": 2,
+  "reps": 5,
+  "frozen_calibration_from_D6272_L120": {
+    "calibration_source": "/root/phase0_memsnap/vldb_paper/v5_runs/E2_demand_2d/e2_timed_1c_2d_grid.json",
+    "train_d_keys": 6272,
+    "train_d_slots": 6273,
+    "train_segments": 32,
+    "train_selected_rows": 491520,
+    "train_str_len_bytes": 120,
+    "c_e_instr_120B_ns": 12.0112,
+    "c_e_instr_120B_ms": 1.2011180833750625e-05,
+    "ols_r2_train": 0.99609,
+    "c_track_vs_native_ms": 1.26423,
+    "c_track_vs_native_ns_per_row": 2.5721,
+    "c_track_vs_full_flat_ms": 0.70173,
+    "c_track_vs_full_flat_ns_per_row": 1.4277,
+    "train_in_sample_pred_u_over_d_vs_native": 0.4757,
+    "train_in_sample_pred_u_over_d_vs_flat": 0.709
+  },
+  "l240_eager_only_c_e_estimate": {
+    "native_l240_instr_med_ms": 9.78,
+    "native_l240_strlen_med_ms": 8.2795,
+    "eager_derived_c_e_l240_ns": 12.5805
+  },
+  "regimes": {
+    "OOS_D3200_L120": {
+      "config": {
+        "d_keys": 3200,
+        "d_slots": 3201,
+        "str_len": 120,
+        "prefix_reps": 6,
+        "k_sel": 1280,
+        "arrival": "cyclic",
+        "u_levels": [
+          64,
+          128,
+          256,
+          512,
+          1024,
+          1600,
+          2400,
+          3200
+        ]
+      },
+      "zero_refit_prediction": {
+        "pred_c_e_ns": 12.0112,
+        "frozen_c_track_vs_native_ms": 1.2642,
+        "frozen_c_track_vs_flat_ms": 0.7017,
+        "pred_crossover_u_over_d_vs_native": -0.0276,
+        "pred_crossover_u_over_d_vs_full_flat": 0.4296
+      },
+      "measured_out_of_sample": {
+        "observed_crossover_u_over_d_vs_native": 0.1624,
+        "observed_crossover_u_over_d_vs_full_flat": 0.5816,
+        "abs_error_pct_pts_vs_native": 16.24,
+        "abs_error_pct_pts_vs_full_flat": 15.2,
+        "realized_ols_r2": 0.99723,
+        "realized_c_e_ns": 13.3559,
+        "realized_c_track_vs_native_ms": 1.1147,
+        "realized_c_track_vs_flat_ms": 0.5552
+      },
+      "points": {
+        "u64": {
+          "u": 64,
+          "u_over_d": 0.02,
+          "vec1_u_over_d": 0.02,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.96372,
+            "ci95_lo": 0.95586,
+            "ci95_hi": 0.97935,
+            "abs_num_med_ms": 6.322,
+            "abs_den_med_ms": 6.559,
+            "block_ratios": [
+              0.96397,
+              0.99877,
+              0.99498,
+              0.96116,
+              0.96371,
+              0.95145,
+              0.94477,
+              0.95586,
+              0.9655,
+              0.96372
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.88837,
+            "ci95_lo": 0.88715,
+            "ci95_hi": 0.90067,
+            "abs_num_med_ms": 6.322,
+            "abs_den_med_ms": 7.117,
+            "block_ratios": [
+              0.88819,
+              0.91255,
+              0.91911,
+              0.8772,
+              0.88728,
+              0.88836,
+              0.88839,
+              0.88595,
+              0.89047,
+              0.8888
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.9681,
+            "ci95_lo": 0.96589,
+            "ci95_hi": 0.98298,
+            "abs_num_med_ms": 6.322,
+            "abs_den_med_ms": 6.524,
+            "block_ratios": [
+              0.96796,
+              0.99649,
+              1.00015,
+              0.96589,
+              0.96401,
+              0.96824,
+              0.9675,
+              0.97008,
+              0.96462,
+              0.96948
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00506,
+            "ci95_lo": 1.00031,
+            "ci95_hi": 1.01488,
+            "abs_num_med_ms": 6.559,
+            "abs_den_med_ms": 6.524,
+            "block_ratios": [
+              1.00414,
+              0.99771,
+              1.0052,
+              1.00492,
+              1.00031,
+              1.01765,
+              1.02406,
+              1.01488,
+              0.99908,
+              1.00598
+            ]
+          }
+        },
+        "u128": {
+          "u": 128,
+          "u_over_d": 0.04,
+          "vec1_u_over_d": 0.04,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.96949,
+            "ci95_lo": 0.96468,
+            "ci95_hi": 0.97249,
+            "abs_num_med_ms": 6.345,
+            "abs_den_med_ms": 6.543,
+            "block_ratios": [
+              0.96851,
+              0.97416,
+              0.97089,
+              0.96101,
+              0.96818,
+              0.9642,
+              0.97047,
+              0.9741,
+              0.96468,
+              0.97127
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.89267,
+            "ci95_lo": 0.88505,
+            "ci95_hi": 0.89766,
+            "abs_num_med_ms": 6.345,
+            "abs_den_med_ms": 7.108,
+            "block_ratios": [
+              0.89454,
+              0.87281,
+              0.89114,
+              0.8825,
+              0.89766,
+              0.8989,
+              0.89865,
+              0.88732,
+              0.88759,
+              0.8942
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.97531,
+            "ci95_lo": 0.97307,
+            "ci95_hi": 0.97931,
+            "abs_num_med_ms": 6.345,
+            "abs_den_med_ms": 6.494,
+            "block_ratios": [
+              0.97372,
+              0.97566,
+              0.97148,
+              0.97466,
+              0.98178,
+              0.96727,
+              0.98152,
+              0.97709,
+              0.97497,
+              0.97905
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00669,
+            "ci95_lo": 1.00236,
+            "ci95_hi": 1.01236,
+            "abs_num_med_ms": 6.543,
+            "abs_den_med_ms": 6.494,
+            "block_ratios": [
+              1.00538,
+              1.00154,
+              1.00061,
+              1.01421,
+              1.01405,
+              1.00318,
+              1.01139,
+              1.00308,
+              1.01066,
+              1.00801
+            ]
+          }
+        },
+        "u256": {
+          "u": 256,
+          "u_over_d": 0.08,
+          "vec1_u_over_d": 0.08,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.9769,
+            "ci95_lo": 0.97381,
+            "ci95_hi": 0.97936,
+            "abs_num_med_ms": 6.376,
+            "abs_den_med_ms": 6.525,
+            "block_ratios": [
+              0.98111,
+              0.97936,
+              1.0023,
+              0.97381,
+              0.97824,
+              0.97094,
+              0.97215,
+              0.97716,
+              0.97664,
+              0.97552
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.89955,
+            "ci95_lo": 0.89343,
+            "ci95_hi": 0.90441,
+            "abs_num_med_ms": 6.376,
+            "abs_den_med_ms": 7.081,
+            "block_ratios": [
+              0.90573,
+              0.89551,
+              0.9216,
+              0.88897,
+              0.9031,
+              0.86594,
+              0.9,
+              0.89789,
+              0.89911,
+              0.90364
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.9835,
+            "ci95_lo": 0.98237,
+            "ci95_hi": 0.98737,
+            "abs_num_med_ms": 6.376,
+            "abs_den_med_ms": 6.479,
+            "block_ratios": [
+              0.98626,
+              0.98543,
+              1.00538,
+              0.98314,
+              0.98931,
+              0.98178,
+              0.97424,
+              0.9838,
+              0.98237,
+              0.98319
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00649,
+            "ci95_lo": 1.00448,
+            "ci95_hi": 1.00959,
+            "abs_num_med_ms": 6.525,
+            "abs_den_med_ms": 6.479,
+            "block_ratios": [
+              1.00525,
+              1.0062,
+              1.00308,
+              1.00959,
+              1.01131,
+              1.01117,
+              1.00215,
+              1.00679,
+              1.00588,
+              1.00786
+            ]
+          }
+        },
+        "u512": {
+          "u": 512,
+          "u_over_d": 0.16,
+          "vec1_u_over_d": 0.16,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.99954,
+            "ci95_lo": 0.99384,
+            "ci95_hi": 1.00214,
+            "abs_num_med_ms": 6.533,
+            "abs_den_med_ms": 6.537,
+            "block_ratios": [
+              1.00031,
+              1.00583,
+              0.99603,
+              0.99434,
+              1.00214,
+              0.98276,
+              0.99165,
+              0.99954,
+              1.00305,
+              0.99954
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.91877,
+            "ci95_lo": 0.90322,
+            "ci95_hi": 0.92318,
+            "abs_num_med_ms": 6.533,
+            "abs_den_med_ms": 7.103,
+            "block_ratios": [
+              0.92225,
+              0.90322,
+              0.91259,
+              0.90025,
+              0.92806,
+              0.89639,
+              0.92314,
+              0.91884,
+              0.92752,
+              0.9187
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.00339,
+            "ci95_lo": 0.998,
+            "ci95_hi": 1.00972,
+            "abs_num_med_ms": 6.533,
+            "abs_den_med_ms": 6.502,
+            "block_ratios": [
+              0.99939,
+              1.01063,
+              0.9974,
+              0.998,
+              1.00909,
+              0.98739,
+              1.0074,
+              1.0088,
+              1.01575,
+              0.99862
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00474,
+            "ci95_lo": 1.00138,
+            "ci95_hi": 1.0098,
+            "abs_num_med_ms": 6.537,
+            "abs_den_med_ms": 6.502,
+            "block_ratios": [
+              0.99908,
+              1.00478,
+              1.00138,
+              1.00369,
+              1.00693,
+              1.00471,
+              1.01588,
+              1.00927,
+              1.01266,
+              0.99908
+            ]
+          }
+        },
+        "u1024": {
+          "u": 1024,
+          "u_over_d": 0.32,
+          "vec1_u_over_d": 0.32,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.02988,
+            "ci95_lo": 1.02541,
+            "ci95_hi": 1.03313,
+            "abs_num_med_ms": 6.742,
+            "abs_den_med_ms": 6.538,
+            "block_ratios": [
+              1.03133,
+              1.02681,
+              1.03493,
+              1.02713,
+              1.04119,
+              1.01527,
+              1.02369,
+              1.03293,
+              1.03016,
+              1.0296
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.9497,
+            "ci95_lo": 0.94439,
+            "ci95_hi": 0.95297,
+            "abs_num_med_ms": 6.742,
+            "abs_den_med_ms": 7.096,
+            "block_ratios": [
+              0.95177,
+              0.94863,
+              0.94968,
+              0.93511,
+              0.96235,
+              0.93943,
+              0.95413,
+              0.94973,
+              0.94935,
+              0.95297
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.03691,
+            "ci95_lo": 1.02596,
+            "ci95_hi": 1.03893,
+            "abs_num_med_ms": 6.742,
+            "abs_den_med_ms": 6.502,
+            "block_ratios": [
+              1.01003,
+              1.03326,
+              1.03795,
+              1.03203,
+              1.04841,
+              1.01866,
+              1.0374,
+              1.03642,
+              1.03859,
+              1.03992
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00553,
+            "ci95_lo": 1.00315,
+            "ci95_hi": 1.00848,
+            "abs_num_med_ms": 6.538,
+            "abs_den_med_ms": 6.502,
+            "block_ratios": [
+              0.97935,
+              1.00628,
+              1.00292,
+              1.00477,
+              1.00694,
+              1.00334,
+              1.01339,
+              1.00338,
+              1.00818,
+              1.01002
+            ]
+          }
+        },
+        "u1600": {
+          "u": 1600,
+          "u_over_d": 0.5,
+          "vec1_u_over_d": 0.4,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.0631,
+            "ci95_lo": 1.05469,
+            "ci95_hi": 1.06919,
+            "abs_num_med_ms": 7.003,
+            "abs_den_med_ms": 6.587,
+            "block_ratios": [
+              1.06879,
+              1.07174,
+              1.06959,
+              1.05297,
+              1.05642,
+              1.05098,
+              1.05821,
+              1.069,
+              1.06799,
+              1.05641
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.98544,
+            "ci95_lo": 0.98098,
+            "ci95_hi": 0.98759,
+            "abs_num_med_ms": 7.003,
+            "abs_den_med_ms": 7.113,
+            "block_ratios": [
+              0.98943,
+              0.98546,
+              0.98541,
+              0.97254,
+              0.98884,
+              0.98354,
+              0.9863,
+              0.98759,
+              0.98413,
+              0.97782
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.07326,
+            "ci95_lo": 1.06697,
+            "ci95_hi": 1.0778,
+            "abs_num_med_ms": 7.003,
+            "abs_den_med_ms": 6.521,
+            "block_ratios": [
+              1.07847,
+              1.08128,
+              1.0778,
+              1.06697,
+              1.07375,
+              1.06119,
+              1.07071,
+              1.07276,
+              1.07603,
+              1.06676
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00939,
+            "ci95_lo": 1.00767,
+            "ci95_hi": 1.01181,
+            "abs_num_med_ms": 6.587,
+            "abs_den_med_ms": 6.521,
+            "block_ratios": [
+              1.00906,
+              1.00889,
+              1.00767,
+              1.0133,
+              1.01641,
+              1.00972,
+              1.01181,
+              1.00352,
+              1.00753,
+              1.0098
+            ]
+          }
+        },
+        "u2400": {
+          "u": 2400,
+          "u_over_d": 0.75,
+          "vec1_u_over_d": 0.4,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.11451,
+            "ci95_lo": 1.10634,
+            "ci95_hi": 1.11943,
+            "abs_num_med_ms": 7.36,
+            "abs_den_med_ms": 6.61,
+            "block_ratios": [
+              1.12585,
+              1.12398,
+              1.11878,
+              1.11153,
+              1.11414,
+              1.09324,
+              1.10067,
+              1.11489,
+              1.11701,
+              1.112
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.03004,
+            "ci95_lo": 1.02722,
+            "ci95_hi": 1.03473,
+            "abs_num_med_ms": 7.36,
+            "abs_den_med_ms": 7.156,
+            "block_ratios": [
+              1.04719,
+              1.0348,
+              1.02816,
+              1.02195,
+              1.03473,
+              1.02686,
+              1.03241,
+              1.03174,
+              1.02722,
+              1.02834
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.12253,
+            "ci95_lo": 1.11912,
+            "ci95_hi": 1.12767,
+            "abs_num_med_ms": 7.36,
+            "abs_den_med_ms": 6.572,
+            "block_ratios": [
+              1.12996,
+              1.12996,
+              1.11912,
+              1.12239,
+              1.12538,
+              1.10326,
+              1.12267,
+              1.11777,
+              1.1199,
+              1.12542
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00724,
+            "ci95_lo": 1.00259,
+            "ci95_hi": 1.01092,
+            "abs_num_med_ms": 6.61,
+            "abs_den_med_ms": 6.572,
+            "block_ratios": [
+              1.00365,
+              1.00532,
+              1.0003,
+              1.00977,
+              1.01009,
+              1.00917,
+              1.01999,
+              1.00259,
+              1.00259,
+              1.01207
+            ]
+          }
+        },
+        "u3200": {
+          "u": 3200,
+          "u_over_d": 1.0,
+          "vec1_u_over_d": 0.4,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.15787,
+            "ci95_lo": 1.15285,
+            "ci95_hi": 1.16433,
+            "abs_num_med_ms": 7.625,
+            "abs_den_med_ms": 6.571,
+            "block_ratios": [
+              1.1638,
+              1.16362,
+              1.16504,
+              1.14829,
+              1.16773,
+              1.15833,
+              1.15741,
+              1.15566,
+              1.15519,
+              1.12143
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.06726,
+            "ci95_lo": 1.06222,
+            "ci95_hi": 1.07684,
+            "abs_num_med_ms": 7.625,
+            "abs_den_med_ms": 7.131,
+            "block_ratios": [
+              1.07638,
+              1.05898,
+              1.0681,
+              1.05547,
+              1.08209,
+              1.08194,
+              1.06642,
+              1.06373,
+              1.06546,
+              1.07174
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.16575,
+            "ci95_lo": 1.16085,
+            "ci95_hi": 1.16794,
+            "abs_num_med_ms": 7.625,
+            "abs_den_med_ms": 6.536,
+            "block_ratios": [
+              1.16575,
+              1.16789,
+              1.16896,
+              1.15601,
+              1.17669,
+              1.16692,
+              1.16575,
+              1.15636,
+              1.16263,
+              1.16534
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00658,
+            "ci95_lo": 1.00337,
+            "ci95_hi": 1.00743,
+            "abs_num_med_ms": 6.571,
+            "abs_den_med_ms": 6.536,
+            "block_ratios": [
+              1.00168,
+              1.00367,
+              1.00337,
+              1.00672,
+              1.00767,
+              1.00742,
+              1.0072,
+              1.00061,
+              1.00644,
+              1.03916
+            ]
+          }
+        }
+      }
+    },
+    "OOS_D4608_L120": {
+      "config": {
+        "d_keys": 4608,
+        "d_slots": 4609,
+        "str_len": 120,
+        "prefix_reps": 6,
+        "k_sel": 1280,
+        "arrival": "cyclic",
+        "u_levels": [
+          64,
+          256,
+          512,
+          1024,
+          1536,
+          2048,
+          3072,
+          4608
+        ]
+      },
+      "zero_refit_prediction": {
+        "pred_c_e_ns": 12.0112,
+        "frozen_c_track_vs_native_ms": 1.2642,
+        "frozen_c_track_vs_flat_ms": 0.7017,
+        "pred_crossover_u_over_d_vs_native": 0.2864,
+        "pred_crossover_u_over_d_vs_full_flat": 0.6039
+      },
+      "measured_out_of_sample": {
+        "observed_crossover_u_over_d_vs_native": 0.3545,
+        "observed_crossover_u_over_d_vs_full_flat": 0.6431,
+        "abs_error_pct_pts_vs_native": 6.81,
+        "abs_error_pct_pts_vs_full_flat": 3.92,
+        "realized_ols_r2": 0.99395,
+        "realized_c_e_ns": 12.5805,
+        "realized_c_track_vs_native_ms": 1.1736,
+        "realized_c_track_vs_flat_ms": 0.6416
+      },
+      "points": {
+        "u64": {
+          "u": 64,
+          "u_over_d": 0.01389,
+          "vec1_u_over_d": 0.01389,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.92079,
+            "ci95_lo": 0.91709,
+            "ci95_hi": 0.92347,
+            "abs_num_med_ms": 7.861,
+            "abs_den_med_ms": 8.538,
+            "block_ratios": [
+              0.92075,
+              0.92347,
+              0.92082,
+              0.91707,
+              0.91935,
+              0.90987,
+              0.94143,
+              0.91709,
+              0.92395,
+              0.92098
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.86585,
+            "ci95_lo": 0.86262,
+            "ci95_hi": 0.86817,
+            "abs_num_med_ms": 7.861,
+            "abs_den_med_ms": 9.075,
+            "block_ratios": [
+              0.86946,
+              0.86262,
+
+              0.86576,
+              0.85675,
+              0.86689,
+              0.86236,
+              0.88806,
+              0.86359,
+              0.86795,
+              0.86593
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.92907,
+            "ci95_lo": 0.92418,
+            "ci95_hi": 0.9322,
+            "abs_num_med_ms": 7.861,
+            "abs_den_med_ms": 8.467,
+            "block_ratios": [
+              0.92422,
+              0.93168,
+              0.92964,
+              0.92849,
+              0.93002,
+              0.92152,
+              0.94432,
+              0.91462,
+              0.93439,
+              0.92684
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00923,
+            "ci95_lo": 1.00376,
+            "ci95_hi": 1.01187,
+            "abs_num_med_ms": 8.538,
+            "abs_den_med_ms": 8.467,
+            "block_ratios": [
+              1.00376,
+              1.00888,
+              1.00958,
+              1.01245,
+              1.0116,
+              1.01281,
+              1.00307,
+              0.99731,
+              1.01129,
+              1.00636
+            ]
+          }
+        },
+        "u256": {
+          "u": 256,
+          "u_over_d": 0.05556,
+          "vec1_u_over_d": 0.05556,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.93347,
+            "ci95_lo": 0.92532,
+            "ci95_hi": 0.93707,
+            "abs_num_med_ms": 7.903,
+            "abs_den_med_ms": 8.473,
+            "block_ratios": [
+              0.93707,
+              0.93911,
+              0.9466,
+              0.92532,
+              0.92402,
+              0.92062,
+              0.92703,
+              0.93419,
+              0.93297,
+              0.93398
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.87469,
+            "ci95_lo": 0.87221,
+            "ci95_hi": 0.88101,
+            "abs_num_med_ms": 7.903,
+            "abs_den_med_ms": 9.019,
+            "block_ratios": [
+              0.87797,
+              0.87358,
+              0.88826,
+              0.87084,
+              0.88188,
+              0.87551,
+              0.87357,
+              0.86571,
+              0.87387,
+              0.88101
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.94078,
+            "ci95_lo": 0.93381,
+            "ci95_hi": 0.94464,
+            "abs_num_med_ms": 7.903,
+            "abs_den_med_ms": 8.397,
+            "block_ratios": [
+              0.94378,
+              0.94224,
+              0.95393,
+              0.92239,
+              0.94427,
+              0.936,
+              0.93098,
+              0.93931,
+              0.93664,
+              0.94704
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00632,
+            "ci95_lo": 1.00379,
+            "ci95_hi": 1.01399,
+            "abs_num_med_ms": 8.473,
+            "abs_den_med_ms": 8.397,
+            "block_ratios": [
+              1.00716,
+              1.00333,
+              1.00774,
+              0.99683,
+              1.02191,
+              1.01671,
+              1.00425,
+              1.00548,
+              1.00393,
+              1.01399
+            ]
+          }
+        },
+        "u512": {
+          "u": 512,
+          "u_over_d": 0.11111,
+          "vec1_u_over_d": 0.11111,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.94737,
+            "ci95_lo": 0.94061,
+            "ci95_hi": 0.95004,
+            "abs_num_med_ms": 8.042,
+            "abs_den_med_ms": 8.486,
+            "block_ratios": [
+              0.95241,
+              0.95546,
+              0.94507,
+              0.93615,
+              0.94903,
+              0.93134,
+              0.94486,
+              0.94706,
+              0.94767,
+              0.94921
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.88925,
+            "ci95_lo": 0.88361,
+            "ci95_hi": 0.89329,
+            "abs_num_med_ms": 8.042,
+            "abs_den_med_ms": 9.049,
+            "block_ratios": [
+              0.88714,
+              0.89721,
+              0.88489,
+              0.88287,
+              0.8916,
+              0.88361,
+              0.89329,
+              0.87917,
+              0.89135,
+              0.89442
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.9554,
+            "ci95_lo": 0.95158,
+            "ci95_hi": 0.95915,
+            "abs_num_med_ms": 8.042,
+            "abs_den_med_ms": 8.424,
+            "block_ratios": [
+              0.95648,
+              0.96295,
+              0.95158,
+              0.95116,
+              0.95432,
+              0.93997,
+              0.95915,
+              0.95291,
+              0.95748,
+              0.95947
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00855,
+            "ci95_lo": 1.00617,
+            "ci95_hi": 1.01219,
+            "abs_num_med_ms": 8.486,
+            "abs_den_med_ms": 8.424,
+            "block_ratios": [
+              1.00427,
+              1.00784,
+              1.00688,
+              1.01604,
+              1.00558,
+              1.00926,
+              1.01513,
+              1.00617,
+              1.01036,
+              1.01082
+            ]
+          }
+        },
+        "u1024": {
+          "u": 1024,
+          "u_over_d": 0.22222,
+          "vec1_u_over_d": 0.22222,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.96902,
+            "ci95_lo": 0.9604,
+            "ci95_hi": 0.97267,
+            "abs_num_med_ms": 8.257,
+            "abs_den_med_ms": 8.517,
+            "block_ratios": [
+              0.97205,
+              0.96806,
+              0.97538,
+              0.97197,
+              0.97887,
+              0.95273,
+              0.96808,
+              0.94291,
+              0.96996,
+              0.96135
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.91663,
+            "ci95_lo": 0.90835,
+            "ci95_hi": 0.91862,
+            "abs_num_med_ms": 8.257,
+            "abs_den_med_ms": 9.02,
+            "block_ratios": [
+              0.91712,
+              0.91245,
+              0.91889,
+              0.90425,
+              0.92871,
+              0.91104,
+              0.9184,
+              0.91862,
+              0.90128,
+              0.91614
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.97837,
+            "ci95_lo": 0.97633,
+            "ci95_hi": 0.98267,
+            "abs_num_med_ms": 8.257,
+            "abs_den_med_ms": 8.429,
+            "block_ratios": [
+              0.98267,
+              0.96162,
+              0.98466,
+              0.97831,
+              0.99416,
+              0.97568,
+              0.97981,
+              0.97697,
+              0.97698,
+              0.97844
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.01152,
+            "ci95_lo": 1.00724,
+            "ci95_hi": 1.01985,
+            "abs_num_med_ms": 8.517,
+            "abs_den_med_ms": 8.429,
+            "block_ratios": [
+              1.01092,
+              0.99335,
+              1.00951,
+              1.00652,
+              1.01562,
+              1.02408,
+              1.01211,
+              1.03613,
+              1.00724,
+              1.01777
+            ]
+          }
+        },
+        "u1536": {
+          "u": 1536,
+          "u_over_d": 0.33333,
+          "vec1_u_over_d": 0.27778,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.99518,
+            "ci95_lo": 0.99134,
+            "ci95_hi": 1.00059,
+            "abs_num_med_ms": 8.479,
+            "abs_den_med_ms": 8.522,
+            "block_ratios": [
+              1.0,
+              1.00258,
+              0.99099,
+              0.99447,
+              1.00432,
+              0.98732,
+              0.99308,
+              0.99859,
+              0.99589,
+              0.99134
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.93716,
+            "ci95_lo": 0.93478,
+            "ci95_hi": 0.94004,
+            "abs_num_med_ms": 8.479,
+            "abs_den_med_ms": 9.047,
+            "block_ratios": [
+              0.93724,
+              0.94055,
+              0.93478,
+              0.92596,
+              0.95492,
+              0.93468,
+              0.93648,
+              0.94004,
+              0.93781,
+              0.93708
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.00503,
+            "ci95_lo": 1.00201,
+            "ci95_hi": 1.00895,
+            "abs_num_med_ms": 8.479,
+            "abs_den_med_ms": 8.439,
+            "block_ratios": [
+              1.00379,
+              1.0122,
+              1.00024,
+              1.00344,
+              1.0198,
+              0.99391,
+              1.0057,
+              1.00568,
+              1.00605,
+              1.00439
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00946,
+            "ci95_lo": 1.0071,
+            "ci95_hi": 1.01272,
+            "abs_num_med_ms": 8.522,
+            "abs_den_med_ms": 8.439,
+            "block_ratios": [
+              1.00379,
+              1.0096,
+              1.00933,
+              1.00902,
+              1.01542,
+              1.00668,
+              1.01272,
+              1.0071,
+              1.01021,
+              1.01316
+            ]
+          }
+        },
+        "u2048": {
+          "u": 2048,
+          "u_over_d": 0.44444,
+          "vec1_u_over_d": 0.27778,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.0205,
+            "ci95_lo": 1.01555,
+            "ci95_hi": 1.02781,
+            "abs_num_med_ms": 8.764,
+            "abs_den_med_ms": 8.584,
+            "block_ratios": [
+              1.01635,
+              1.0337,
+              1.02266,
+              1.02004,
+              1.03296,
+              1.01531,
+              1.01424,
+              1.02096,
+              1.01555,
+              1.02537
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.96205,
+            "ci95_lo": 0.95833,
+            "ci95_hi": 0.96656,
+            "abs_num_med_ms": 8.764,
+            "abs_den_med_ms": 9.112,
+            "block_ratios": [
+              0.96202,
+              0.96939,
+              0.95464,
+              0.95923,
+              0.97874,
+              0.94292,
+              0.96583,
+              0.96161,
+              0.96208,
+              0.96374
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.03092,
+            "ci95_lo": 1.02951,
+            "ci95_hi": 1.03705,
+            "abs_num_med_ms": 8.764,
+            "abs_den_med_ms": 8.494,
+            "block_ratios": [
+              1.02973,
+              1.04125,
+              1.02951,
+              1.03146,
+              1.04247,
+              1.01802,
+              1.02937,
+              1.03287,
+              1.03037,
+              1.03285
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.0102,
+            "ci95_lo": 1.007,
+            "ci95_hi": 1.01316,
+            "abs_num_med_ms": 8.584,
+            "abs_den_med_ms": 8.494,
+            "block_ratios": [
+              1.01316,
+              1.00731,
+              1.0067,
+              1.01119,
+              1.0092,
+              1.00267,
+              1.01492,
+              1.01166,
+              1.0146,
+              1.0073
+            ]
+          }
+        },
+        "u3072": {
+          "u": 3072,
+          "u_over_d": 0.66667,
+          "vec1_u_over_d": 0.27778,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.06983,
+            "ci95_lo": 1.06486,
+            "ci95_hi": 1.07351,
+            "abs_num_med_ms": 9.123,
+            "abs_den_med_ms": 8.546,
+            "block_ratios": [
+              1.07152,
+              1.06539,
+              1.07986,
+              1.07439,
+              1.07351,
+              1.05394,
+              1.06174,
+              1.06943,
+              1.06799,
+              1.07023
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.00451,
+            "ci95_lo": 1.00137,
+            "ci95_hi": 1.00918,
+            "abs_num_med_ms": 9.123,
+            "abs_den_med_ms": 9.088,
+            "block_ratios": [
+              1.00397,
+              1.01223,
+              1.0135,
+              1.00591,
+              1.00918,
+              1.00044,
+              1.00154,
+              1.00231,
+              1.00011,
+              1.00506
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.0777,
+            "ci95_lo": 1.07295,
+            "ci95_hi": 1.08353,
+            "abs_num_med_ms": 9.123,
+            "abs_den_med_ms": 8.47,
+            "block_ratios": [
+              1.07506,
+              1.08463,
+              1.08353,
+              1.08518,
+              1.07974,
+              1.05358,
+              1.07278,
+              1.07295,
+              1.07569,
+              1.07971
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00651,
+            "ci95_lo": 1.0033,
+            "ci95_hi": 1.01004,
+            "abs_num_med_ms": 8.546,
+            "abs_den_med_ms": 8.47,
+            "block_ratios": [
+              1.0033,
+              1.01806,
+              1.0034,
+              1.01004,
+              1.0058,
+              0.99965,
+              1.0104,
+              1.00329,
+              1.00721,
+              1.00886
+            ]
+          }
+        },
+        "u4608": {
+          "u": 4608,
+          "u_over_d": 1.0,
+          "vec1_u_over_d": 0.27778,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.12818,
+            "ci95_lo": 1.11991,
+            "ci95_hi": 1.13043,
+            "abs_num_med_ms": 9.638,
+            "abs_den_med_ms": 8.544,
+            "block_ratios": [
+              1.12896,
+              1.11956,
+              1.1245,
+              1.13043,
+              1.1135,
+              1.11991,
+              1.12768,
+              1.13146,
+              1.12868,
+              1.13261
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.06231,
+            "ci95_lo": 1.05376,
+            "ci95_hi": 1.06456,
+            "abs_num_med_ms": 9.638,
+            "abs_den_med_ms": 9.078,
+            "block_ratios": [
+              1.06256,
+              1.06379,
+              1.05384,
+              1.04971,
+              1.06707,
+              1.05033,
+              1.06206,
+              1.06302,
+              1.05718,
+              1.0661
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.13509,
+            "ci95_lo": 1.13026,
+            "ci95_hi": 1.13835,
+            "abs_num_med_ms": 9.638,
+            "abs_den_med_ms": 8.489,
+            "block_ratios": [
+              1.1399,
+              1.14298,
+              1.13432,
+              1.13389,
+              1.13586,
+              1.13377,
+              1.12663,
+              1.1368,
+              1.1226,
+              1.13753
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00672,
+            "ci95_lo": 1.00171,
+            "ci95_hi": 1.01488,
+            "abs_num_med_ms": 8.544,
+            "abs_den_med_ms": 8.489,
+            "block_ratios": [
+              1.00969,
+              1.02091,
+              1.00873,
+              1.00306,
+              1.02008,
+              1.01237,
+              0.99906,
+              1.00471,
+              0.99462,
+              1.00435
+            ]
+          }
+        }
+      }
+    },
+    "OOS_D5120_L240": {
+      "config": {
+        "d_keys": 5120,
+        "d_slots": 5121,
+        "str_len": 240,
+
+        "prefix_reps": 14,
+        "k_sel": 1280,
+        "arrival": "cyclic",
+        "u_levels": [
+          64,
+          256,
+          1024,
+          2048,
+          3072,
+          3840,
+          4480,
+          5120
+        ]
+      },
+      "zero_refit_prediction": {
+        "pred_c_e_ns": 12.5805,
+        "frozen_c_track_vs_native_ms": 1.2642,
+        "frozen_c_track_vs_flat_ms": 0.7017,
+        "pred_crossover_u_over_d_vs_native": 0.3868,
+        "pred_crossover_u_over_d_vs_full_flat": 0.6596
+      },
+      "measured_out_of_sample": {
+        "observed_crossover_u_over_d_vs_native": 0.3807,
+        "observed_crossover_u_over_d_vs_full_flat": 0.6362,
+        "abs_error_pct_pts_vs_native": 0.61,
+        "abs_error_pct_pts_vs_full_flat": 2.34,
+        "realized_ols_r2": 0.99747,
+        "realized_c_e_ns": 12.7765,
+        "realized_c_track_vs_native_ms": 1.2756,
+        "realized_c_track_vs_flat_ms": 0.7296
+      },
+      "points": {
+        "u64": {
+          "u": 64,
+          "u_over_d": 0.0125,
+          "vec1_u_over_d": 0.0125,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.92126,
+            "ci95_lo": 0.91191,
+            "ci95_hi": 0.924,
+            "abs_num_med_ms": 8.965,
+            "abs_den_med_ms": 9.756,
+            "block_ratios": [
+              0.92254,
+              0.91952,
+              0.93071,
+              0.92185,
+              0.91202,
+              0.89492,
+              0.9043,
+              0.9228,
+              0.92545,
+              0.92066
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.86614,
+            "ci95_lo": 0.85699,
+            "ci95_hi": 0.87498,
+            "abs_num_med_ms": 8.965,
+            "abs_den_med_ms": 10.354,
+            "block_ratios": [
+              0.87918,
+              0.85805,
+              0.8829,
+              0.85699,
+              0.87079,
+              0.85504,
+              0.85251,
+              0.86811,
+              0.87204,
+              0.86416
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.91783,
+            "ci95_lo": 0.90982,
+            "ci95_hi": 0.92656,
+            "abs_num_med_ms": 8.965,
+            "abs_den_med_ms": 9.739,
+            "block_ratios": [
+              0.93169,
+              0.89228,
+              0.93405,
+              0.91714,
+              0.92143,
+              0.91779,
+              0.91787,
+              0.91676,
+              0.92526,
+              0.90251
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00169,
+            "ci95_lo": 0.98758,
+            "ci95_hi": 1.01246,
+            "abs_num_med_ms": 9.756,
+            "abs_den_med_ms": 9.739,
+            "block_ratios": [
+              1.00992,
+              0.97038,
+              1.0036,
+              0.99488,
+              1.01031,
+              1.02556,
+              1.01501,
+              0.99346,
+
+              0.99979,
+              0.98028
+            ]
+          }
+        },
+        "u256": {
+          "u": 256,
+          "u_over_d": 0.05,
+          "vec1_u_over_d": 0.05,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.92606,
+            "ci95_lo": 0.92247,
+            "ci95_hi": 0.92946,
+            "abs_num_med_ms": 9.014,
+            "abs_den_med_ms": 9.739,
+            "block_ratios": [
+              0.92609,
+              0.92946,
+              0.92531,
+              0.94223,
+              0.93136,
+              0.91963,
+              0.92298,
+              0.92602,
+              0.9261,
+              0.89936
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.87595,
+            "ci95_lo": 0.8721,
+            "ci95_hi": 0.88128,
+            "abs_num_med_ms": 9.014,
+            "abs_den_med_ms": 10.311,
+            "block_ratios": [
+              0.85678,
+              0.87593,
+              0.87597,
+              0.88767,
+              0.87289,
+              0.86837,
+              0.88128,
+              0.87871,
+              0.8721,
+              0.88194
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.92907,
+            "ci95_lo": 0.92182,
+            "ci95_hi": 0.93272,
+            "abs_num_med_ms": 9.014,
+            "abs_den_med_ms": 9.707,
+            "block_ratios": [
+              0.92772,
+              0.93396,
+              0.92903,
+              0.94078,
+              0.90176,
+              0.9185,
+              0.93147,
+              0.93167,
+              0.92182,
+              0.92911
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00289,
+            "ci95_lo": 0.99708,
+            "ci95_hi": 1.00702,
+            "abs_num_med_ms": 9.739,
+            "abs_den_med_ms": 9.707,
+            "block_ratios": [
+              1.00175,
+              1.00484,
+              1.00402,
+              0.99846,
+              0.96822,
+              0.99878,
+              1.0092,
+              1.0061,
+              0.99538,
+              1.03308
+            ]
+          }
+        },
+        "u1024": {
+          "u": 1024,
+          "u_over_d": 0.2,
+          "vec1_u_over_d": 0.2,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.96379,
+            "ci95_lo": 0.95926,
+            "ci95_hi": 0.96925,
+            "abs_num_med_ms": 9.413,
+            "abs_den_med_ms": 9.79,
+            "block_ratios": [
+              0.97402,
+              0.96381,
+              0.96484,
+              0.96449,
+              0.95942,
+              0.95474,
+              0.95233,
+              0.96377,
+              1.00369,
+              0.95993
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.91313,
+            "ci95_lo": 0.91037,
+            "ci95_hi": 0.91982,
+            "abs_num_med_ms": 9.413,
+            "abs_den_med_ms": 10.305,
+            "block_ratios": [
+              0.91962,
+              0.91129,
+              0.92374,
+              0.91159,
+              0.9159,
+              0.90914,
+              0.89865,
+              0.91192,
+              0.95017,
+              0.91434
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.96816,
+            "ci95_lo": 0.96463,
+            "ci95_hi": 0.97417,
+            "abs_num_med_ms": 9.413,
+            "abs_den_med_ms": 9.727,
+            "block_ratios": [
+              0.96687,
+              0.96837,
+              0.97872,
+              0.95211,
+              0.97171,
+              0.96239,
+              0.96794,
+              0.96546,
+              1.00113,
+              0.96962
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00638,
+            "ci95_lo": 0.99744,
+            "ci95_hi": 1.0128,
+            "abs_num_med_ms": 9.79,
+            "abs_den_med_ms": 9.727,
+            "block_ratios": [
+              0.99266,
+              1.00474,
+              1.01439,
+              0.98717,
+              1.0128,
+              1.00801,
+              1.01639,
+              1.00175,
+              0.99744,
+              1.01009
+            ]
+          }
+        },
+        "u2048": {
+          "u": 2048,
+          "u_over_d": 0.4,
+          "vec1_u_over_d": 0.25,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.00387,
+            "ci95_lo": 0.99919,
+            "ci95_hi": 1.00871,
+            "abs_num_med_ms": 9.845,
+            "abs_den_med_ms": 9.814,
+            "block_ratios": [
+              0.99929,
+              1.01146,
+              1.00931,
+              1.00871,
+              1.0053,
+              0.99817,
+              1.0002,
+              0.99787,
+              1.00705,
+              1.00245
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.95245,
+            "ci95_lo": 0.9496,
+            "ci95_hi": 0.95592,
+            "abs_num_med_ms": 9.845,
+            "abs_den_med_ms": 10.332,
+            "block_ratios": [
+              0.95114,
+              0.95645,
+              0.94894,
+              0.94552,
+              0.95584,
+              0.95164,
+              0.95326,
+              0.95539,
+              0.9496,
+              0.95829
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.01,
+            "ci95_lo": 1.00298,
+            "ci95_hi": 1.01377,
+            "abs_num_med_ms": 9.845,
+            "abs_den_med_ms": 9.745,
+            "block_ratios": [
+              1.00789,
+              1.01427,
+              1.01377,
+              1.01266,
+              1.01439,
+              0.99807,
+              1.00664,
+              1.00903,
+              1.01098,
+              0.99706
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00416,
+            "ci95_lo": 1.0019,
+            "ci95_hi": 1.00861,
+            "abs_num_med_ms": 9.814,
+            "abs_den_med_ms": 9.745,
+            "block_ratios": [
+              1.00861,
+              1.00277,
+              1.00442,
+              1.00391,
+              1.00905,
+              0.9999,
+              1.00644,
+              1.01119,
+              1.0039,
+              0.99463
+            ]
+          }
+        },
+        "u3072": {
+          "u": 3072,
+          "u_over_d": 0.6,
+          "vec1_u_over_d": 0.25,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.0494,
+            "ci95_lo": 1.0447,
+            "ci95_hi": 1.05483,
+            "abs_num_med_ms": 10.259,
+            "abs_den_med_ms": 9.794,
+            "block_ratios": [
+              1.0601,
+              1.05483,
+              1.04463,
+              1.04875,
+              1.05006,
+              1.03693,
+              1.0447,
+              1.05257,
+              1.0549,
+              1.04631
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.99365,
+            "ci95_lo": 0.99181,
+            "ci95_hi": 1.00063,
+            "abs_num_med_ms": 10.259,
+            "abs_den_med_ms": 10.32,
+            "block_ratios": [
+              1.00311,
+              1.00563,
+              0.99226,
+              0.98978,
+              0.99388,
+              0.99022,
+              0.99883,
+              0.99226,
+              0.99816,
+              0.99341
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.04964,
+            "ci95_lo": 1.04456,
+            "ci95_hi": 1.05773,
+            "abs_num_med_ms": 10.259,
+            "abs_den_med_ms": 9.773,
+            "block_ratios": [
+              1.06206,
+              1.06534,
+              1.04998,
+              1.04469,
+              1.03982,
+              1.03305,
+              1.05339,
+              1.04645,
+              1.05436,
+              1.0493
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00067,
+            "ci95_lo": 0.99522,
+            "ci95_hi": 1.00559,
+            "abs_num_med_ms": 9.794,
+            "abs_den_med_ms": 9.773,
+            "block_ratios": [
+              1.00185,
+              1.00997,
+              1.00512,
+              0.99613,
+              0.99025,
+              0.99626,
+              1.00832,
+              0.99418,
+              0.99949,
+              1.00286
+            ]
+          }
+        },
+        "u3840": {
+          "u": 3840,
+          "u_over_d": 0.75,
+          "vec1_u_over_d": 0.25,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.07769,
+            "ci95_lo": 1.07422,
+            "ci95_hi": 1.0834,
+            "abs_num_med_ms": 10.532,
+            "abs_den_med_ms": 9.78,
+            "block_ratios": [
+              1.07956,
+              1.0834,
+              1.07448,
+              1.07571,
+              1.0847,
+              1.06279,
+              1.07273,
+              1.07641,
+              1.07897,
+              1.09349
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.01995,
+            "ci95_lo": 1.01617,
+            "ci95_hi": 1.02605,
+            "abs_num_med_ms": 10.532,
+            "abs_den_med_ms": 10.331,
+            "block_ratios": [
+              1.02022,
+              1.01732,
+              1.02498,
+              1.01457,
+              1.03188,
+              1.01614,
+              1.02127,
+              1.01617,
+              1.01967,
+              1.04208
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.0812,
+            "ci95_lo": 1.07224,
+            "ci95_hi": 1.08681,
+            "abs_num_med_ms": 10.532,
+            "abs_den_med_ms": 9.762,
+            "block_ratios": [
+              1.05822,
+              1.0873,
+              1.08197,
+              1.07759,
+              1.08681,
+              1.06689,
+              1.08156,
+              1.07234,
+              1.08085,
+              1.09907
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00277,
+            "ci95_lo": 0.99898,
+            "ci95_hi": 1.00542,
+            "abs_num_med_ms": 9.78,
+            "abs_den_med_ms": 9.762,
+            "block_ratios": [
+              0.98023,
+              1.0036,
+              1.00698,
+              1.00174,
+              1.00195,
+              1.00386,
+              1.00823,
+              0.99622,
+              1.00175,
+              1.0051
+            ]
+          }
+        },
+        "u4480": {
+          "u": 4480,
+          "u_over_d": 0.875,
+          "vec1_u_over_d": 0.25,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.10605,
+            "ci95_lo": 1.1015,
+            "ci95_hi": 1.11907,
+            "abs_num_med_ms": 10.8,
+            "abs_den_med_ms": 9.775,
+            "block_ratios": [
+              1.10796,
+              1.11484,
+              1.11907,
+              1.12417,
+              1.09783,
+              1.12087,
+              1.10028,
+              1.1015,
+              1.10309,
+              1.10414
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.04606,
+            "ci95_lo": 1.04302,
+            "ci95_hi": 1.05764,
+            "abs_num_med_ms": 10.8,
+            "abs_den_med_ms": 10.338,
+            "block_ratios": [
+              1.04633,
+              1.04377,
+              1.05937,
+              1.05764,
+              1.04995,
+              1.08512,
+              1.03143,
+              1.0405,
+              1.04302,
+              1.04578
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.10706,
+            "ci95_lo": 1.10169,
+            "ci95_hi": 1.1189,
+            "abs_num_med_ms": 10.8,
+            "abs_den_med_ms": 9.758,
+            "block_ratios": [
+              1.10694,
+              1.11598,
+              1.11178,
+              1.12601,
+              1.10719,
+              1.15173,
+              1.10343,
+              1.10456,
+              1.09882,
+              1.09663
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00133,
+            "ci95_lo": 0.99612,
+            "ci95_hi": 1.00565,
+            "abs_num_med_ms": 9.775,
+            "abs_den_med_ms": 9.758,
+            "block_ratios": [
+              0.99908,
+              1.00103,
+              0.99348,
+              1.00164,
+              1.00852,
+              1.02753,
+              1.00287,
+              1.00277,
+              0.99612,
+              0.9932
+            ]
+          }
+        },
+        "u5120": {
+          "u": 5120,
+          "u_over_d": 1.0,
+          "vec1_u_over_d": 0.25,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.12412,
+            "ci95_lo": 1.11367,
+            "ci95_hi": 1.13519,
+            "abs_num_med_ms": 11.001,
+            "abs_den_med_ms": 9.779,
+            "block_ratios": [
+              1.11238,
+              1.13272,
+              1.14051,
+              1.14412,
+              1.11497,
+              1.12059,
+              1.11467,
+              1.08712,
+              1.12988,
+              1.12764
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.06718,
+            "ci95_lo": 1.06379,
+            "ci95_hi": 1.07335,
+            "abs_num_med_ms": 11.001,
+            "abs_den_med_ms": 10.314,
+            "block_ratios": [
+              1.07016,
+              1.06779,
+              1.08011,
+              1.07654,
+              1.0718,
+              1.06552,
+              1.06121,
+              1.0515,
+              1.06638,
+              1.06658
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.12432,
+            "ci95_lo": 1.12147,
+            "ci95_hi": 1.13894,
+            "abs_num_med_ms": 11.001,
+            "abs_den_med_ms": 9.767,
+            "block_ratios": [
+              1.11917,
+              1.12427,
+              1.14074,
+              1.14529,
+              1.13894,
+              1.12437,
+              1.12219,
+              1.12166,
+              1.13197,
+              1.12074
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00261,
+            "ci95_lo": 0.99745,
+            "ci95_hi": 1.01244,
+            "abs_num_med_ms": 9.779,
+            "abs_den_med_ms": 9.767,
+            "block_ratios": [
+              1.00611,
+              0.99255,
+              1.00021,
+              1.00103,
+              1.0215,
+              1.00338,
+              1.00675,
+              1.03177,
+              1.00185,
+              0.99388
+            ]
+          }
+        }
+      }
+    },
+    "OOS_D6272_K1040": {
+      "config": {
+        "d_keys": 6272,
+        "d_slots": 6273,
+        "str_len": 120,
+        "prefix_reps": 6,
+        "k_sel": 1040,
+        "arrival": "cyclic",
+        "u_levels": [
+          64,
+          256,
+          1024,
+          2048,
+          3072,
+          4096,
+          5120,
+          6272
+        ]
+      },
+      "zero_refit_prediction": {
+        "pred_c_e_ns": 12.0112,
+        "frozen_c_track_vs_native_ms": 1.0272,
+        "frozen_c_track_vs_flat_ms": 0.5702,
+        "pred_crossover_u_over_d_vs_native": 0.574,
+        "pred_crossover_u_over_d_vs_full_flat": 0.7635
+      },
+      "measured_out_of_sample": {
+        "observed_crossover_u_over_d_vs_native": 0.5284,
+        "observed_crossover_u_over_d_vs_full_flat": 0.6787,
+        "abs_error_pct_pts_vs_native": 4.56,
+        "abs_error_pct_pts_vs_full_flat": 8.49,
+        "realized_ols_r2": 0.99935,
+        "realized_c_e_ns": 13.6385,
+        "realized_c_track_vs_native_ms": 1.3555,
+        "realized_c_track_vs_flat_ms": 0.931
+      },
+      "points": {
+        "u64": {
+          "u": 64,
+          "u_over_d": 0.0102,
+          "vec1_u_over_d": 0.0102,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.87847,
+            "ci95_lo": 0.87307,
+            "ci95_hi": 0.87978,
+            "abs_num_med_ms": 9.255,
+            "abs_den_med_ms": 10.549,
+            "block_ratios": [
+              0.88021,
+              0.88216,
+              0.87773,
+              0.87307,
+              0.87898,
+              0.86476,
+              0.8701,
+              0.87978,
+              0.87797,
+              0.87911
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.84393,
+            "ci95_lo": 0.83859,
+            "ci95_hi": 0.84642,
+            "abs_num_med_ms": 9.255,
+            "abs_den_med_ms": 10.987,
+            "block_ratios": [
+              0.84772,
+              0.84341,
+              0.84021,
+              0.8368,
+              0.84772,
+              0.84038,
+              0.84642,
+              0.83668,
+              0.84509,
+              0.84444
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.88357,
+            "ci95_lo": 0.87858,
+            "ci95_hi": 0.88599,
+            "abs_num_med_ms": 9.255,
+            "abs_den_med_ms": 10.482,
+            "block_ratios": [
+              0.88517,
+              0.88952,
+              0.88494,
+              0.87681,
+              0.88703,
+              0.87858,
+              0.87762,
+              0.87995,
+              0.88257,
+              0.88456
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00721,
+            "ci95_lo": 1.00496,
+            "ci95_hi": 1.00869,
+            "abs_num_med_ms": 10.549,
+            "abs_den_med_ms": 10.482,
+            "block_ratios": [
+              1.00564,
+              1.00834,
+              1.00822,
+              1.00428,
+              1.00916,
+              1.01597,
+              1.00865,
+              1.00019,
+              1.00525,
+              1.0062
+            ]
+          }
+        },
+        "u256": {
+          "u": 256,
+          "u_over_d": 0.04082,
+          "vec1_u_over_d": 0.04082,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.89137,
+            "ci95_lo": 0.88785,
+            "ci95_hi": 0.89376,
+            "abs_num_med_ms": 9.363,
+            "abs_den_med_ms": 10.508,
+            "block_ratios": [
+              0.89051,
+              0.8921,
+              0.89543,
+              0.88627,
+              0.88785,
+              0.89978,
+              0.89338,
+              0.89255,
+              0.89065,
+              0.88729
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.85469,
+            "ci95_lo": 0.8522,
+            "ci95_hi": 0.85778,
+            "abs_num_med_ms": 9.363,
+            "abs_den_med_ms": 10.966,
+            "block_ratios": [
+              0.85345,
+              0.85201,
+              0.8546,
+              0.84524,
+              0.85778,
+              0.86465,
+              0.85861,
+              0.85695,
+              0.85478,
+              0.8522
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.89446,
+            "ci95_lo": 0.89082,
+            "ci95_hi": 0.90057,
+            "abs_num_med_ms": 9.363,
+            "abs_den_med_ms": 10.474,
+            "block_ratios": [
+              0.88696,
+              0.89082,
+              0.90202,
+              0.89008,
+              0.90021,
+              0.90657,
+              0.89244,
+              0.89178,
+              0.89913,
+              0.89647
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00583,
+            "ci95_lo": 0.99886,
+            "ci95_hi": 1.00951,
+            "abs_num_med_ms": 10.508,
+            "abs_den_med_ms": 10.474,
+            "block_ratios": [
+              0.99602,
+              0.99857,
+              1.00735,
+              1.0043,
+              1.01393,
+              1.00754,
+              0.99895,
+              0.99914,
+              1.00951,
+              1.01035
+            ]
+          }
+        },
+        "u1024": {
+          "u": 1024,
+          "u_over_d": 0.16327,
+          "vec1_u_over_d": 0.16327,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.9158,
+            "ci95_lo": 0.90945,
+            "ci95_hi": 0.91887,
+            "abs_num_med_ms": 9.651,
+            "abs_den_med_ms": 10.53,
+            "block_ratios": [
+              0.91698,
+              0.92196,
+              0.91635,
+              0.91907,
+              0.90893,
+              0.90325,
+              0.90945,
+              0.91525,
+              0.91418,
+              0.91887
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.87822,
+            "ci95_lo": 0.87531,
+            "ci95_hi": 0.88139,
+            "abs_num_med_ms": 9.651,
+            "abs_den_med_ms": 10.991,
+            "block_ratios": [
+              0.87116,
+              0.88189,
+              0.87968,
+              0.87425,
+              0.88357,
+              0.87623,
+              0.88076,
+              0.87637,
+              0.87677,
+              0.88139
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.92183,
+            "ci95_lo": 0.91986,
+            "ci95_hi": 0.92388,
+            "abs_num_med_ms": 9.651,
+            "abs_den_med_ms": 10.467,
+            "block_ratios": [
+              0.92189,
+              0.92415,
+              0.92176,
+              0.92196,
+              0.92388,
+              0.91683,
+              0.91952,
+              0.92025,
+              0.91986,
+              0.92749
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00606,
+            "ci95_lo": 1.0043,
+            "ci95_hi": 1.01221,
+            "abs_num_med_ms": 10.53,
+            "abs_den_med_ms": 10.467,
+            "block_ratios": [
+              1.00535,
+              1.00238,
+              1.00591,
+              1.00315,
+              1.01645,
+              1.01503,
+              1.01107,
+              1.00546,
+              1.00622,
+              1.00939
+            ]
+          }
+        },
+        "u2048": {
+          "u": 2048,
+          "u_over_d": 0.32653,
+          "vec1_u_over_d": 0.16582,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.95394,
+            "ci95_lo": 0.94734,
+            "ci95_hi": 0.95902,
+            "abs_num_med_ms": 10.087,
+            "abs_den_med_ms": 10.576,
+            "block_ratios": [
+              0.95698,
+              0.95348,
+              0.96427,
+              0.94892,
+              0.94601,
+              0.94734,
+              0.94302,
+              0.95698,
+              0.96106,
+              0.9544
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.91788,
+            "ci95_lo": 0.91115,
+            "ci95_hi": 0.92077,
+            "abs_num_med_ms": 10.087,
+            "abs_den_med_ms": 11.005,
+            "block_ratios": [
+              0.91817,
+              0.91549,
+              0.92073,
+              0.90861,
+              0.92358,
+              0.90245,
+              0.91844,
+              0.91115,
+              0.92309,
+              0.91759
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.96092,
+            "ci95_lo": 0.95443,
+            "ci95_hi": 0.96597,
+            "abs_num_med_ms": 10.087,
+            "abs_den_med_ms": 10.48,
+            "block_ratios": [
+              0.962,
+              0.95984,
+              0.9709,
+              0.95897,
+              0.96417,
+              0.9549,
+              0.94942,
+              0.94988,
+              0.96777,
+              0.96554
+            ]
+
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00693,
+            "ci95_lo": 1.00602,
+            "ci95_hi": 1.01059,
+            "abs_num_med_ms": 10.576,
+            "abs_den_med_ms": 10.48,
+            "block_ratios": [
+              1.00525,
+              1.00666,
+              1.00687,
+              1.01059,
+              1.0192,
+              1.00798,
+              1.00678,
+              0.99259,
+              1.00698,
+              1.01168
+            ]
+          }
+        },
+        "u3072": {
+          "u": 3072,
+          "u_over_d": 0.4898,
+          "vec1_u_over_d": 0.16582,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.98941,
+            "ci95_lo": 0.98498,
+            "ci95_hi": 0.99518,
+            "abs_num_med_ms": 10.514,
+            "abs_den_med_ms": 10.62,
+            "block_ratios": [
+              0.99188,
+              0.99877,
+              0.98535,
+              0.9825,
+              0.98376,
+              0.98619,
+              0.99802,
+              0.99133,
+              0.99518,
+              0.98749
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.95064,
+            "ci95_lo": 0.94558,
+            "ci95_hi": 0.95897,
+            "abs_num_med_ms": 10.514,
+            "abs_den_med_ms": 11.04,
+            "block_ratios": [
+              0.95658,
+              0.94398,
+              0.94718,
+              0.94832,
+              0.95897,
+              0.94128,
+              0.9611,
+              0.9457,
+              0.95981,
+              0.95296
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.99981,
+            "ci95_lo": 0.99664,
+            "ci95_hi": 1.00276,
+            "abs_num_med_ms": 10.514,
+            "abs_den_med_ms": 10.512,
+            "block_ratios": [
+              0.99715,
+              1.00276,
+              1.0,
+              1.00191,
+              1.00381,
+              0.993,
+              1.01216,
+              0.99962,
+              0.99593,
+              0.99734
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00917,
+            "ci95_lo": 1.00531,
+            "ci95_hi": 1.01696,
+            "abs_num_med_ms": 10.62,
+            "abs_den_med_ms": 10.512,
+            "block_ratios": [
+              1.00531,
+              1.004,
+              1.01487,
+              1.01976,
+              1.02038,
+              1.0069,
+              1.01417,
+              1.00836,
+              1.00076,
+              1.00998
+            ]
+          }
+        },
+        "u4096": {
+          "u": 4096,
+          "u_over_d": 0.65306,
+          "vec1_u_over_d": 0.16582,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.03425,
+            "ci95_lo": 1.02965,
+            "ci95_hi": 1.03782,
+            "abs_num_med_ms": 10.997,
+            "abs_den_med_ms": 10.651,
+            "block_ratios": [
+
+              1.03782,
+              1.03419,
+              1.033,
+              1.03797,
+              1.04263,
+              1.0263,
+              1.02595,
+              1.03521,
+              1.0343,
+              1.03286
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.99391,
+            "ci95_lo": 0.98729,
+            "ci95_hi": 0.9953,
+            "abs_num_med_ms": 10.997,
+            "abs_den_med_ms": 11.073,
+            "block_ratios": [
+              0.99512,
+              0.99468,
+              0.9953,
+              0.98239,
+              1.00936,
+              0.98244,
+              0.99547,
+              0.99213,
+              0.99052,
+              0.99314
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.04298,
+            "ci95_lo": 1.03797,
+            "ci95_hi": 1.04593,
+            "abs_num_med_ms": 10.997,
+            "abs_den_med_ms": 10.545,
+            "block_ratios": [
+              1.04432,
+              1.04754,
+              1.04357,
+              1.03797,
+              1.05772,
+              1.03268,
+              1.03679,
+              1.04239,
+              1.04028,
+              1.04562
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00858,
+            "ci95_lo": 1.00622,
+            "ci95_hi": 1.01236,
+            "abs_num_med_ms": 10.651,
+            "abs_den_med_ms": 10.545,
+            "block_ratios": [
+              1.00626,
+              1.0129,
+              1.01023,
+              1.0,
+              1.01448,
+              1.00622,
+              1.01056,
+              1.00694,
+              1.00578,
+              1.01236
+            ]
+          }
+        },
+        "u5120": {
+          "u": 5120,
+          "u_over_d": 0.81633,
+          "vec1_u_over_d": 0.16582,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.07763,
+            "ci95_lo": 1.07553,
+            "ci95_hi": 1.08384,
+            "abs_num_med_ms": 11.471,
+            "abs_den_med_ms": 10.64,
+            "block_ratios": [
+              1.07633,
+              1.08098,
+              1.08852,
+              1.07577,
+              1.0964,
+              1.06722,
+              1.07888,
+              1.07474,
+              1.07916,
+              1.07639
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.03276,
+            "ci95_lo": 1.02912,
+            "ci95_hi": 1.0372,
+            "abs_num_med_ms": 11.471,
+            "abs_den_med_ms": 11.114,
+            "block_ratios": [
+              1.03018,
+              1.03082,
+              1.03603,
+              1.03091,
+              1.05371,
+              1.02741,
+              1.03836,
+              1.02336,
+              1.0346,
+              1.03698
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.08355,
+            "ci95_lo": 1.07782,
+            "ci95_hi": 1.08942,
+            "abs_num_med_ms": 11.471,
+            "abs_den_med_ms": 10.586,
+            "block_ratios": [
+              1.07179,
+              1.0901,
+              1.07967,
+              1.08554,
+              1.10615,
+              1.07596,
+              1.08942,
+              1.07829,
+              1.08715,
+              1.08157
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.0078,
+            "ci95_lo": 1.0003,
+            "ci95_hi": 1.00889,
+            "abs_num_med_ms": 10.64,
+            "abs_den_med_ms": 10.586,
+            "block_ratios": [
+              0.99578,
+              1.00843,
+              0.99187,
+              1.00908,
+              1.00889,
+              1.00819,
+              1.00978,
+              1.0033,
+              1.0074,
+              1.00481
+            ]
+          }
+        },
+        "u6272": {
+          "u": 6272,
+          "u_over_d": 1.0,
+          "vec1_u_over_d": 0.16582,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.12527,
+            "ci95_lo": 1.11987,
+            "ci95_hi": 1.12781,
+            "abs_num_med_ms": 11.969,
+            "abs_den_med_ms": 10.637,
+            "block_ratios": [
+              1.12322,
+              1.13008,
+              1.12919,
+              1.12619,
+              1.11987,
+              1.11829,
+              1.12479,
+              1.12576,
+              1.11416,
+              1.12781
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.07983,
+            "ci95_lo": 1.07458,
+            "ci95_hi": 1.08449,
+            "abs_num_med_ms": 11.969,
+            "abs_den_med_ms": 11.09,
+            "block_ratios": [
+              1.07277,
+              1.07627,
+              1.08273,
+              1.06278,
+              1.08449,
+              1.07638,
+              1.08769,
+              1.07715,
+              1.08251,
+              1.08598
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.13203,
+            "ci95_lo": 1.12768,
+            "ci95_hi": 1.13598,
+            "abs_num_med_ms": 11.969,
+            "abs_den_med_ms": 10.582,
+            "block_ratios": [
+              1.12768,
+              1.13598,
+              1.13602,
+              1.12895,
+              1.13201,
+              1.13206,
+              1.11921,
+              1.12746,
+              1.13466,
+              1.13735
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00563,
+            "ci95_lo": 1.00245,
+            "ci95_hi": 1.01084,
+            "abs_num_med_ms": 10.637,
+            "abs_den_med_ms": 10.582,
+            "block_ratios": [
+              1.00397,
+              1.00522,
+              1.00605,
+              1.00245,
+              1.01084,
+              1.01232,
+              0.99504,
+              1.00151,
+              1.0184,
+              1.00845
+            ]
+          }
+        }
+      }
+    },
+    "OOS_D6272_HASH": {
+      "config": {
+        "d_keys": 6272,
+        "d_slots": 6273,
+        "str_len": 120,
+        "prefix_reps": 6,
+        "k_sel": 1280,
+        "arrival": "hash_perm",
+        "u_levels": [
+          64,
+          256,
+          1024,
+          2048,
+          3072,
+          4096,
+          6272
+        ]
+      },
+      "zero_refit_prediction": {
+        "pred_c_e_ns": 12.0112,
+        "frozen_c_track_vs_native_ms": 1.2642,
+        "frozen_c_track_vs_flat_ms": 0.7017,
+        "pred_crossover_u_over_d_vs_native": 0.4757,
+        "pred_crossover_u_over_d_vs_full_flat": 0.709
+      },
+      "measured_out_of_sample": {
+        "observed_crossover_u_over_d_vs_native": 0.2212,
+        "observed_crossover_u_over_d_vs_full_flat": 0.3232,
+        "abs_error_pct_pts_vs_native": 25.44,
+        "abs_error_pct_pts_vs_full_flat": 38.57,
+        "realized_ols_r2": 0.9988,
+        "realized_c_e_ns": 25.7822,
+        "realized_c_track_vs_native_ms": 3.9599,
+        "realized_c_track_vs_flat_ms": 3.4339
+      },
+      "points": {
+        "u64": {
+          "u": 64,
+          "u_over_d": 0.0102,
+          "vec1_u_over_d": 0.0102,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.896,
+            "ci95_lo": 0.89481,
+            "ci95_hi": 0.89947,
+            "abs_num_med_ms": 9.588,
+            "abs_den_med_ms": 10.686,
+            "block_ratios": [
+              0.89575,
+              0.89835,
+              0.89802,
+              0.89625,
+              0.90284,
+              0.88703,
+              0.89489,
+              0.9027,
+              0.89411,
+              0.89552
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.85255,
+            "ci95_lo": 0.84793,
+            "ci95_hi": 0.85552,
+            "abs_num_med_ms": 9.588,
+            "abs_den_med_ms": 11.227,
+            "block_ratios": [
+              0.8538,
+              0.84269,
+              0.85154,
+              0.84793,
+              0.86588,
+              0.84627,
+              0.85552,
+              0.85648,
+              0.85202,
+              0.85307
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.90268,
+            "ci95_lo": 0.89896,
+            "ci95_hi": 0.90494,
+            "abs_num_med_ms": 9.588,
+            "abs_den_med_ms": 10.63,
+            "block_ratios": [
+              0.89953,
+              0.90608,
+              0.90208,
+              0.90328,
+              0.90648,
+              0.89234,
+              0.90205,
+              0.90482,
+              0.89587,
+              0.9038
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00525,
+            "ci95_lo": 1.00329,
+            "ci95_hi": 1.008,
+            "abs_num_med_ms": 10.686,
+            "abs_den_med_ms": 10.63,
+            "block_ratios": [
+              1.00422,
+              1.0086,
+              1.00452,
+              1.00784,
+              1.00404,
+              1.00599,
+              1.008,
+              1.00236,
+              1.00197,
+              1.00925
+            ]
+          }
+        },
+        "u256": {
+          "u": 256,
+          "u_over_d": 0.04082,
+          "vec1_u_over_d": 0.04058,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.90871,
+            "ci95_lo": 0.90547,
+            "ci95_hi": 0.91412,
+            "abs_num_med_ms": 9.71,
+            "abs_den_med_ms": 10.681,
+            "block_ratios": [
+              0.90547,
+              0.91558,
+              0.90898,
+              0.94438,
+              0.90274,
+              0.905,
+              0.90663,
+              0.91288,
+              0.91266,
+              0.90844
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.86658,
+            "ci95_lo": 0.86383,
+            "ci95_hi": 0.87064,
+            "abs_num_med_ms": 9.71,
+            "abs_den_med_ms": 11.199,
+            "block_ratios": [
+              0.86639,
+              0.87036,
+              0.86677,
+              0.8912,
+              0.87312,
+              0.85718,
+              0.86615,
+              0.86151,
+              0.8658,
+              0.86816
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.91744,
+            "ci95_lo": 0.91367,
+            "ci95_hi": 0.92058,
+            "abs_num_med_ms": 9.71,
+            "abs_den_med_ms": 10.581,
+            "block_ratios": [
+              0.91756,
+              0.9167,
+              0.91731,
+              0.94883,
+              0.92058,
+              0.91002,
+              0.88254,
+              0.91615,
+              0.92078,
+              0.92023
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00722,
+            "ci95_lo": 1.00297,
+            "ci95_hi": 1.01298,
+            "abs_num_med_ms": 10.681,
+            "abs_den_med_ms": 10.581,
+            "block_ratios": [
+              1.01335,
+              1.00123,
+              1.00917,
+              1.00472,
+              1.01976,
+              1.00555,
+              0.97343,
+              1.00359,
+              1.0089,
+              1.01298
+            ]
+          }
+        },
+        "u1024": {
+          "u": 1024,
+          "u_over_d": 0.16327,
+          "vec1_u_over_d": 0.11672,
+          "demand_vs_native_cpu": {
+            "med_ratio": 0.97236,
+            "ci95_lo": 0.9679,
+            "ci95_hi": 0.9774,
+            "abs_num_med_ms": 10.463,
+            "abs_den_med_ms": 10.773,
+            "block_ratios": [
+              0.97428,
+              0.98051,
+              0.97357,
+              0.969,
+              0.97114,
+              0.96467,
+              0.96447,
+              0.97547,
+              0.98124,
+              0.96871
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 0.92344,
+            "ci95_lo": 0.92156,
+            "ci95_hi": 0.93363,
+            "abs_num_med_ms": 10.463,
+            "abs_den_med_ms": 11.319,
+            "block_ratios": [
+              0.92181,
+              0.93363,
+              0.92192,
+              0.92068,
+              0.92891,
+              0.92121,
+              0.93536,
+              0.9223,
+              0.93373,
+              0.92458
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 0.97849,
+            "ci95_lo": 0.97368,
+            "ci95_hi": 0.98537,
+            "abs_num_med_ms": 10.463,
+            "abs_den_med_ms": 10.691,
+            "block_ratios": [
+              0.97565,
+              0.98877,
+              0.97348,
+              0.97988,
+              0.97859,
+              0.96834,
+              0.98537,
+              0.97839,
+              0.99314,
+              0.97368
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.0064,
+            "ci95_lo": 1.0026,
+            "ci95_hi": 1.01123,
+            "abs_num_med_ms": 10.773,
+            "abs_den_med_ms": 10.691,
+            "block_ratios": [
+              1.0014,
+              1.00842,
+              0.99991,
+              1.01123,
+              1.00767,
+              1.00381,
+              1.02167,
+              1.00299,
+              1.01212,
+              1.00513
+            ]
+          }
+        },
+        "u2048": {
+          "u": 2048,
+          "u_over_d": 0.32653,
+          "vec1_u_over_d": 0.1523,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.05024,
+            "ci95_lo": 1.04557,
+            "ci95_hi": 1.05503,
+            "abs_num_med_ms": 11.325,
+            "abs_den_med_ms": 10.793,
+            "block_ratios": [
+              1.05202,
+              1.05588,
+              1.05223,
+              1.05575,
+              1.04416,
+              1.0386,
+              1.04557,
+              1.04847,
+              1.04792,
+              1.05503
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.00159,
+            "ci95_lo": 0.9978,
+            "ci95_hi": 1.0039,
+            "abs_num_med_ms": 11.325,
+            "abs_den_med_ms": 11.316,
+            "block_ratios": [
+              1.00363,
+              0.9978,
+              1.00327,
+              0.99701,
+              1.00417,
+              0.99965,
+              1.00382,
+              0.99568,
+              0.99991,
+              1.01006
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.05571,
+            "ci95_lo": 1.05152,
+            "ci95_hi": 1.05803,
+            "abs_num_med_ms": 11.325,
+            "abs_den_med_ms": 10.752,
+            "block_ratios": [
+              1.05643,
+              1.055,
+              1.05193,
+              1.0608,
+              1.04977,
+              1.0493,
+              1.0567,
+              1.05326,
+              1.05803,
+              1.05845
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00467,
+            "ci95_lo": 1.00196,
+            "ci95_hi": 1.00964,
+            "abs_num_med_ms": 10.793,
+            "abs_den_med_ms": 10.752,
+            "block_ratios": [
+              1.00419,
+              0.99916,
+              0.99972,
+              1.00478,
+              1.00538,
+              1.01031,
+              1.01065,
+              1.00457,
+              1.00964,
+              1.00324
+            ]
+          }
+        },
+        "u3072": {
+          "u": 3072,
+          "u_over_d": 0.4898,
+          "vec1_u_over_d": 0.16795,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.12253,
+            "ci95_lo": 1.11769,
+            "ci95_hi": 1.12715,
+            "abs_num_med_ms": 12.163,
+            "abs_den_med_ms": 10.835,
+            "block_ratios": [
+              1.12401,
+              1.13029,
+              1.1306,
+              1.12011,
+              1.11526,
+              1.11167,
+              1.11996,
+              1.1241,
+              1.12329,
+              1.12177
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.06911,
+            "ci95_lo": 1.064,
+            "ci95_hi": 1.07188,
+            "abs_num_med_ms": 12.163,
+            "abs_den_med_ms": 11.384,
+            "block_ratios": [
+              1.06874,
+              1.06703,
+              1.0718,
+              1.0598,
+              1.07245,
+              1.05996,
+              1.07478,
+              1.07188,
+              1.06948,
+              1.06803
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.1275,
+            "ci95_lo": 1.12167,
+            "ci95_hi": 1.13012,
+            "abs_num_med_ms": 12.163,
+            "abs_den_med_ms": 10.797,
+            "block_ratios": [
+              1.12912,
+              1.13933,
+              1.13112,
+              1.12167,
+              1.12967,
+              1.12039,
+              1.11371,
+              1.12722,
+              1.12777,
+              1.12645
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00408,
+            "ci95_lo": 1.00139,
+            "ci95_hi": 1.00784,
+            "abs_num_med_ms": 10.835,
+            "abs_den_med_ms": 10.797,
+            "block_ratios": [
+              1.00455,
+              1.00799,
+              1.00046,
+              1.00139,
+              1.01292,
+              1.00784,
+              0.99442,
+              1.00278,
+              1.00399,
+              1.00417
+            ]
+          }
+        },
+        "u4096": {
+          "u": 4096,
+          "u_over_d": 0.65306,
+          "vec1_u_over_d": 0.17741,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.19179,
+            "ci95_lo": 1.18847,
+            "ci95_hi": 1.19565,
+            "abs_num_med_ms": 13.009,
+            "abs_den_med_ms": 10.928,
+            "block_ratios": [
+              1.19173,
+              1.19376,
+              1.19185,
+              1.18962,
+              1.18731,
+              1.18152,
+              1.19615,
+              1.19565,
+              1.20567,
+              1.18883
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.13505,
+            "ci95_lo": 1.13353,
+            "ci95_hi": 1.13957,
+            "abs_num_med_ms": 13.009,
+            "abs_den_med_ms": 11.467,
+            "block_ratios": [
+              1.13353,
+              1.13434,
+              1.1387,
+              1.12436,
+              1.13341,
+              1.13428,
+              1.14024,
+              1.13957,
+              1.14911,
+              1.13576
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.20083,
+            "ci95_lo": 1.19605,
+            "ci95_hi": 1.20428,
+            "abs_num_med_ms": 13.009,
+            "abs_den_med_ms": 10.838,
+            "block_ratios": [
+              1.19788,
+              1.20326,
+              1.20142,
+              1.19697,
+              1.19046,
+              1.19423,
+              1.20599,
+              1.20258,
+              1.22075,
+              1.20024
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00799,
+            "ci95_lo": 1.00567,
+            "ci95_hi": 1.0096,
+            "abs_num_med_ms": 10.928,
+            "abs_den_med_ms": 10.838,
+            "block_ratios": [
+              1.00516,
+              1.00795,
+              1.00803,
+              1.00618,
+              1.00265,
+              1.01075,
+              1.00822,
+              1.0058,
+              1.01251,
+              1.0096
+            ]
+          }
+        },
+        "u6272": {
+          "u": 6272,
+          "u_over_d": 1.0,
+          "vec1_u_over_d": 0.18691,
+          "demand_vs_native_cpu": {
+            "med_ratio": 1.33845,
+            "ci95_lo": 1.3327,
+            "ci95_hi": 1.34483,
+            "abs_num_med_ms": 14.671,
+            "abs_den_med_ms": 10.983,
+            "block_ratios": [
+              1.35904,
+              1.34952,
+              1.31379,
+              1.33361,
+              1.34014,
+              1.32952,
+              1.33851,
+              1.34043,
+              1.33589,
+              1.33839
+            ]
+          },
+          "demand_vs_full_flat_cpu": {
+            "med_ratio": 1.27328,
+            "ci95_lo": 1.26719,
+            "ci95_hi": 1.28222,
+            "abs_num_med_ms": 14.671,
+            "abs_den_med_ms": 11.519,
+            "block_ratios": [
+              1.30212,
+              1.28555,
+              1.27233,
+              1.26483,
+              1.27815,
+              1.27151,
+              1.28222,
+              1.26036,
+              1.26719,
+              1.27423
+            ]
+          },
+          "demand_vs_upstream_cpu": {
+            "med_ratio": 1.3481,
+            "ci95_lo": 1.33831,
+            "ci95_hi": 1.35202,
+            "abs_num_med_ms": 14.671,
+            "abs_den_med_ms": 10.891,
+            "block_ratios": [
+              1.38511,
+              1.35485,
+              1.34547,
+              1.34919,
+              1.34937,
+              1.30543,
+              1.3401,
+              1.34919,
+              1.33115,
+              1.34701
+            ]
+          },
+          "native_vs_upstream_cpu": {
+            "med_ratio": 1.00649,
+            "ci95_lo": 1.0002,
+            "ci95_hi": 1.01304,
+            "abs_num_med_ms": 10.983,
+            "abs_den_med_ms": 10.891,
+            "block_ratios": [
+              1.01919,
+              1.00395,
+              1.02411,
+              1.01168,
+              1.00688,
+              0.98189,
+              1.00118,
+              1.00653,
+              0.99645,
+              1.00644
+            ]
+          }
+        }
+      }
+    }
+  }
+}

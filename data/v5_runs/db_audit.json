@@ -1,0 +1,83 @@
+{
+  "u64": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 2048,
+    "u_per_dict": 64,
+    "instr_sum": 46448640
+  },
+  "u128": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 4096,
+    "u_per_dict": 128,
+    "instr_sum": 46448640
+  },
+  "u256": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 8192,
+    "u_per_dict": 256,
+    "instr_sum": 46448640
+  },
+  "u512": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 16384,
+    "u_per_dict": 512,
+    "instr_sum": 46448640
+  },
+  "u1024": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 32768,
+    "u_per_dict": 1024,
+    "instr_sum": 46448640
+  },
+  "u2048": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 65536,
+    "u_per_dict": 2048,
+    "instr_sum": 46448640
+  },
+  "u4096": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 131072,
+    "u_per_dict": 4096,
+    "instr_sum": 46448640
+  },
+  "u6272": {
+    "segments": 32,
+    "compression": "DICT_FSST",
+    "total_rows": 786432,
+    "total_distinct_strings": 200704,
+    "selected_rows": 491520,
+    "selected_distinct_strings": 200704,
+    "u_per_dict": 6272,
+    "instr_sum": 46448640
+  },
+  "db_sha256": "2485652792e4120be1b39e94c1a6318407e5bb79e33514aec2b4dbea41416dc5"
+}

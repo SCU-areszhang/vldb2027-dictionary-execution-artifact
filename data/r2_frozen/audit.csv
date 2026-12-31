@@ -1,0 +1,7 @@
+run,output_comparisons_including_reference,simulated_complete_vectors,launches,checked_timed_results
+P09-01,10,0,50,350
+P10-01,80,96,100,7200
+P10-null01,18,96,0,0
+P11-cb01,40,0,64,960
+P11-tp01,40,0,64,960
+P12-01,32,1536,80,1600
