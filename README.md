@@ -176,6 +176,14 @@ To collect Figure 5c by itself, run `python3 experiments/run_e3_clickhouse_2d_ph
 
 The fixed-row-ID controls, occupancy and reuse-window sweeps, 178-query policy factorial, fixed-fill memoization comparison, and ClickHouse single-factor controls have separate experiment drivers. [Historical replay guide](experiments/historical/README.md)
 
+### Compare fresh V5 measurements
+
+```bash
+python3 scripts/compare_fresh_measurements.py --workspace "$VLDB_ARTIFACT_ROOT"
+```
+
+The comparison prints the archived and fresh paired ratios with their intervals, flags changes in measured direction, and checks the run structure and Figure 5c sampling settings. Use `--experiment S3` to inspect one completed experiment before the others finish.
+
 ---
 
 ## Paper-to-Artifact Traceability Matrix

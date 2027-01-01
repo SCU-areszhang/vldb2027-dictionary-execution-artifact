@@ -81,7 +81,7 @@ def replace(path: Path, old: str, new: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=("fixed-rids", "duckdb", "clickhouse", "demand", "prefix"))
+    parser.add_argument("group", choices=("fixed-rids", "duckdb", "clickhouse", "demand", "prefix", "job-traces"))
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--scratch", type=Path, required=True)
     args = parser.parse_args()
@@ -123,19 +123,40 @@ def main() -> None:
         link(scratch / "full_v1/e05_ctrl.duckdb", control)
         link(scratch / "rev2_vldb/e05_clean_sweep.duckdb", env_path("VLDB_CLEAN_SWEEP_DB"))
         rev("run_p0_1_dual_ablation")
-    elif args.group == "prefix":
+    elif args.group in ("prefix", "job-traces"):
         link(scratch / "rev2_vldb/e05_clean_sweep.duckdb", env_path("VLDB_CLEAN_SWEEP_DB"))
         build_dir = env_path("VLDB_HISTORICAL_BUILD")
+        prof_build = build_dir / "historical-prof"
         link(rev2 / "src/duckdb_rev2", build_dir / "duckdb-historical")
         digest_upstream, digest_release = digest(upstream), digest(release)
-        for script in ("P02a-01/prefix_pair.py", "P02b-01/prefix_constant.py"):
+        prefix_scripts = ["P02a-01/prefix_pair.py"]
+        if args.group == "prefix":
+            prefix_scripts.append("P02b-01/prefix_constant.py")
+        for script in prefix_scripts:
             path = independent / script
-            replace(path, "build=rev/'builds/duckdb_rev2_prof'", f"build=Path({str(build_dir / 'historical-prof')!r})")
-            replace(path, "src=rev/'src/duckdb_rev2/src/storage/compression/dict_fsst.cpp'", "src=(rev/'src/duckdb_rev2/src/storage/compression/dict_fsst.cpp').resolve()")
+            replace(path, "build=rev/'builds/duckdb_rev2_prof'", f"build=Path({str(prof_build)!r})")
+            replace(path, "src=rev/'src/duckdb_rev2/src/storage/compression/dict_fsst.cpp'",
+                    "src=(rev/'src/duckdb_rev2/src/storage/compression/dict_fsst.cpp').resolve()")
             replace(path, "b8a9a8f33144bd703aad4d75e60fe728c94f544ee609b816b9aa60ddbd2be879", digest_upstream)
             replace(path, "0329d716946178717bb71c5bb65ab6b7e6fd06a1a91272599cb111ccf1439bd8", digest_release)
-            for phase in ("gate", "time"):
-                run(path, phase)
+            run(path, "gate")
+            if args.group == "prefix":
+                run(path, "time")
+
+        if args.group == "job-traces":
+            link(published / "join-order-benchmark", checkout("VLDB_JOB_SOURCE", JOB_PIN))
+            link(scratch / "rev2_vldb/imdb_v69.duckdb", env_path("VLDB_JOB_DB"))
+            link(scratch / "full_v1/e05_ctrl.duckdb", env_path("VLDB_CONTROL_DB"))
+            census = independent / "P04-01/state_census.py"
+            replace(census, "build=rev/'builds/duckdb_rev2_prof'", f"build=Path({str(prof_build)!r})")
+            replace(census, "b8a9a8f33144bd703aad4d75e60fe728c94f544ee609b816b9aa60ddbd2be879", digest_upstream)
+            run(census, "pilot")
+            run(census, "expand")
+            outer = independent / "P06-02/outer_select.py"
+            replace(outer, "rev in Path(v).resolve().parents", f"Path({str(prof_build)!r}) in Path(v).resolve().parents")
+            gold = json.loads((REPO / "data/job_inputs/upstream_digests.json").read_bytes())
+            (independent / "P05-01/equality_upstream.json").write_text(json.dumps({"digests": gold}))
+            run(outer)
     elif args.group == "clickhouse":
         link(full / "builds/clickhouse_26_11/usr/bin/clickhouse", env_path("VLDB_CLICKHOUSE_BIN"))
         link(scratch / "full_v1/tpch_sf30_v69.duckdb", env_path("VLDB_TPCH_DB"))

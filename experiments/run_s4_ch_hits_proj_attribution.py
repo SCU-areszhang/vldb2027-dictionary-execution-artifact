@@ -440,9 +440,9 @@ def verify_outputs_against_reference(srv: IsolatedCHServer, qmap_raw: Dict[str, 
             assert end is not None, (qid, "expected the pinned ClickBench top-K query")
             keys = sorted({key for rows in candidates.values() for key in rows})
             rows = srv.query(
-                "SELECT hex(formatRow('TabSeparated', *)) AS row_key, count() "
-                f"FROM ({ref_sql[:end.start()]}) GROUP BY row_key "
-                f"HAVING row_key IN ({','.join(map(repr, keys))}) FORMAT TabSeparated",
+                "SELECT row_key, count() FROM ("
+                f"SELECT hex(formatRow('TabSeparated', *)) AS row_key FROM ({ref_sql[:end.start()]})) "
+                f"WHERE row_key IN ({','.join(map(repr, keys))}) GROUP BY row_key FORMAT TabSeparated",
                 settings,
             )
             reference = {key: int(count) for key, count in (row.split("\t") for row in rows.splitlines())}
