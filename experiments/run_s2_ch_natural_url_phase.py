@@ -46,11 +46,12 @@ from typing import Any, Dict, List, Optional
 ROOT = Path(os.environ.get("VLDB_ARTIFACT_ROOT", "/root/phase0_memsnap/vldb_paper"))
 V5_ROOT = ROOT / "v5_runs"
 WORK_DIR = V5_ROOT / "S2_ch_natural_url_phase"
-SHM_CH_BASE = Path("/dev/shm/vldb_paper/v5_s2_ch_srv")
+SHM_ROOT = Path(os.environ.get("VLDB_ARTIFACT_SHM", "/dev/shm/vldb_paper"))
+SHM_CH_BASE = SHM_ROOT / "v5_s2_ch_srv"
 
-CH_BIN = ROOT / "full_v1/builds/clickhouse_26_11/clickhouse"
-UP_DUCK = ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb"
-CB_DUCK = Path("/dev/shm/vldb_paper/rev2_vldb/clickbench_v69.duckdb")
+CH_BIN = Path(os.environ.get("VLDB_CLICKHOUSE_BIN", str(ROOT / "full_v1/builds/clickhouse_26_11/clickhouse")))
+UP_DUCK = Path(os.environ.get("VLDB_DUCKDB_UPSTREAM_BIN", str(ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb")))
+CB_DUCK = Path(os.environ.get("VLDB_CLICKBENCH_DB", str(SHM_ROOT / "rev2_vldb/clickbench_v69.duckdb")))
 
 TCP_PORT = 19431
 HTTP_PORT = 19432
@@ -225,7 +226,8 @@ def extract_real_urls_tsv(tsv_map: Dict[int, Path]) -> None:
 
 def run_s2() -> Dict[str, Any]:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
-    tsv_map = {din: Path(f"/dev/shm/vldb_paper/v5_s2_urls_{din}.tsv") for din in D_INS}
+    SHM_ROOT.mkdir(parents=True, exist_ok=True)
+    tsv_map = {din: SHM_ROOT / f"v5_s2_urls_{din}.tsv" for din in D_INS}
     t0 = time.monotonic()
 
     try:

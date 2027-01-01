@@ -42,23 +42,20 @@ import random
 import re
 import statistics as st
 import subprocess
-import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
-
-sys.path.insert(0, "/root/phase0_memsnap/vldb_paper/full_v1/scripts")
-import common_affinity as ca
 
 ROOT = Path(os.environ.get("VLDB_ARTIFACT_ROOT", "/root/phase0_memsnap/vldb_paper"))
 V5_ROOT = ROOT / "v5_runs"
 BIN_DIR = V5_ROOT / "bin"
 WORK_DIR = V5_ROOT / "S3_groupby_topology_perf"
 
-UPSTREAM_BIN = ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb"
+UPSTREAM_BIN = Path(os.environ.get("VLDB_DUCKDB_UPSTREAM_BIN", str(ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb")))
 REL_BIN = BIN_DIR / "duckdb_v5_rel"
 PROF_BIN = BIN_DIR / "duckdb_v5_prof"
-CLEAN_DB = Path("/dev/shm/vldb_paper/rev2_vldb/e05_clean_sweep.duckdb")
+SHM_ROOT = Path(os.environ.get("VLDB_ARTIFACT_SHM", "/dev/shm/vldb_paper"))
+CLEAN_DB = Path(os.environ.get("VLDB_CLEAN_SWEEP_DB", str(SHM_ROOT / "rev2_vldb/e05_clean_sweep.duckdb")))
 
 ARMS = {
     "upstream": {},
@@ -84,7 +81,6 @@ PMU_GROUP_B = [
 
 def discover_socket0_topologies() -> Dict[str, Dict[str, Any]]:
     """Use Linux sysfs L3 cache shared_cpu_list on socket 0 so CCD bindings are hardware-exact."""
-    topo = ca.discover_topology()
     # Map socket-0 physical cores (first brother of each thread_siblings_list on node 0) grouped by L3 index3 id
     node0_cpus = set()
     n0_list = Path("/sys/devices/system/node/node0/cpulist").read_text().strip()
@@ -178,7 +174,7 @@ def verify_and_profile(topos: Dict[str, Dict[str, Any]], queries: Dict[str, str]
                     "expr_dict_opt_builds": pr.get("expr_dict_opt_builds", 0),
                     "expr_dict_opt_cache_hits": pr.get("expr_dict_opt_cache_hits", 0),
                 }
-        print(f"[S3 GATE] Topology {tname:16s} verified across all 6 queries x 2 arms", flush=True)
+        print(f"[S3 GATE] Topology {tname:16s} verified across {len(queries)} queries x 2 arms", flush=True)
 
     return golds, prof_out
 

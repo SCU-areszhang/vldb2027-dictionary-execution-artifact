@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """
 V5 Experiment E1 (host52):
-1. Assemble unified DuckDB V5 binaries (`duckdb_v5_rel` & `duckdb_v5_prof`) combining:
-   - REV2 scan/filter/expression switches (`duckdb_rev2.patch`)
-   - P09 on-demand expression memoization (`demand.patch`)
-   - Thread-safe per-state 18-field census (`P04_STATE_PATH`) + outer `DictFSSTSelect` build tracking (`P06_SELECT`)
+1. Check the unified profiler built by scripts/build_duckdb_v5.sh with the
+   fixed-(31,33) control, including P04_STATE_PATH and P06_SELECT.
 2. Run full 113-query JOB action & per-state waste census at BOTH 64 cores and 8 cores across:
    `native`, `f1024`, `s0.5`, `s1` (alpha=1), `s2` (alpha=2), `always_sparse`, verifying exact result parity vs upstream.
 3. Run N=10 randomized launch blocks at 64 cores on unified `duckdb_v5_rel` vs unmodified `upstream`
@@ -17,29 +15,24 @@ import math
 import os
 import random
 import re
-import shlex
 import shutil
 import statistics as st
 import subprocess
 import sys
 import time
-import traceback
 from pathlib import Path
 
 ROOT = Path(os.environ.get("VLDB_ARTIFACT_ROOT", "/root/phase0_memsnap/vldb_paper"))
-REV2 = ROOT / "rev2_vldb"
 FULL_V1 = ROOT / "full_v1"
-IND = ROOT / "independent_runs"
 V5_ROOT = ROOT / "v5_runs"
 BIN_DIR = V5_ROOT / "bin"
 WORK_DIR = V5_ROOT / "E1_job_attribution"
+JOB_INPUTS = Path(__file__).resolve().parents[1] / "data/job_inputs"
+SHM_ROOT = Path(os.environ.get("VLDB_ARTIFACT_SHM", "/dev/shm/vldb_paper"))
 
-UPSTREAM_BIN = FULL_V1 / "builds/duckdb_bdceff3c_rel/duckdb"
-P09_BUILD_DIR = IND / "P09-build01"
-P02A_DIR = IND / "P02a-01"
-P05_DIR = IND / "P05-01"
-IMDB_DB = Path("/dev/shm/vldb_paper/rev2_vldb/imdb_v69.duckdb")
-CTRL_DB = Path("/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb")
+UPSTREAM_BIN = Path(os.environ.get("VLDB_DUCKDB_UPSTREAM_BIN", str(FULL_V1 / "builds/duckdb_bdceff3c_rel/duckdb")))
+IMDB_DB = Path(os.environ.get("VLDB_JOB_DB", str(SHM_ROOT / "rev2_vldb/imdb_v69.duckdb")))
+CTRL_DB = Path(os.environ.get("VLDB_CONTROL_DB", str(SHM_ROOT / "full_v1/e05_ctrl.duckdb")))
 
 STATE_FIELDS = [
     "is_dict_fsst", "is_sparse_eligible", "built_dict", "build_site",
@@ -97,135 +90,15 @@ def sha256(p: Path) -> str:
     return h.hexdigest()
 
 
-def build_unified_binaries() -> dict:
-    BIN_DIR.mkdir(parents=True, exist_ok=True)
+def verify_unified_binaries() -> dict:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
-    build_work = BIN_DIR / "build_work"
-    build_work.mkdir(parents=True, exist_ok=True)
-
     rel_dst = BIN_DIR / "duckdb_v5_rel"
     prof_dst = BIN_DIR / "duckdb_v5_prof"
+    for path in (UPSTREAM_BIN, rel_dst, prof_dst, CTRL_DB):
+        if not path.is_file():
+            raise FileNotFoundError(f"{path}: run Tier 2 and configure VLDB_CONTROL_DB before the E1 gate")
 
-    assert sha256(UPSTREAM_BIN) == "b8a9a8f33144bd703aad4d75e60fe728c94f544ee609b816b9aa60ddbd2be879"
-    p09_info = json.loads((P09_BUILD_DIR / "build.json").read_bytes())
-    assert p09_info["ok"]
-    p09_rel = P09_BUILD_DIR / "demand_rel"
-    p09_prof_o = P09_BUILD_DIR / "prof.o"
-    assert sha256(p09_rel) == p09_info["sha"]["rel"]
-    assert p09_prof_o.is_file()
-
-    if not rel_dst.exists() or sha256(rel_dst) != p09_info["sha"]["rel"]:
-        shutil.copy2(p09_rel, rel_dst)
-        rel_dst.chmod(0o755)
-
-    # Build unified duckdb_v5_prof linking:
-    #   1) P09-build01/prof.o (ub_duckdb_expression_executor with P09_TRACE=1 & demand.inc)
-    #   2) p04_unit.o (ub_duckdb_storage_compression_dict_fsst with thread-safe P04_STATE_PATH)
-    #   3) p06_unit.o (ub_duckdb_storage_compression with thread-safe P06_SELECT OuterSelectObservation)
-    prof_build_dir = REV2 / "builds/duckdb_rev2_prof"
-    cc_list = json.loads((prof_build_dir / "compile_commands.json").read_bytes())
-
-    # --- Prepare p04_unit.cpp ---
-    src_df_dir = REV2 / "src/duckdb_rev2/src/storage/compression/dict_fsst"
-    rev2_prof_txt = (src_df_dir / "rev2_prof.cpp").read_text()
-    assert rev2_prof_txt.count("segments_total++;") == 1
-    out_expr = ' << "," << '.join(f"static_cast<uint64_t>(r.{k})" for k in STATE_FIELDS)
-    p04_hook = f'''if (const char *file = std::getenv("P04_STATE_PATH")) {{
-            static std::mutex p04_file_mu;
-            std::lock_guard<std::mutex> p04_lk(p04_file_mu);
-            static std::string cur_path;
-            static std::ofstream stream;
-            if (cur_path != file || !stream.is_open()) {{
-                if (stream.is_open()) stream.close();
-                cur_path = file;
-                stream.open(file, std::ios::out | std::ios::trunc);
-            }}
-            stream << {out_expr} << "\\n";
-        }}
-        '''
-    (build_work / "p04_rev2_prof.cpp").write_text(
-        "#include <fstream>\n" + rev2_prof_txt.replace("segments_total++;", p04_hook + "segments_total++;")
-    )
-    p04_unit = build_work / "p04_unit.cpp"
-    p04_unit.write_text(
-        "".join(f'#include "{src_df_dir / (s + ".cpp")}"\n' for s in ["analyze", "compression", "decompression"])
-        + f'#include "{build_work / "p04_rev2_prof.cpp"}"\n'
-    )
-
-    # --- Prepare p06_unit.cpp ---
-    dict_fsst_src = REV2 / "src/duckdb_rev2/src/storage/compression/dict_fsst.cpp"
-    df_txt = dict_fsst_src.read_text()
-    marker = "scan_state.prof_active_site = 2;"
-    assert df_txt.count(marker) == 1
-    p06_hook = r'''
-    struct OuterSelectObservation {
-        CompressedStringScanState &slot;
-        const bool eligible;
-        const bool already;
-        const bool request;
-        const uint64_t d, past, current, width;
-        ~OuterSelectObservation() {
-            if (!eligible || already) return;
-            const char *path = std::getenv("P06_SELECT");
-            if (!path) return;
-            static std::mutex lock;
-            std::lock_guard<std::mutex> guard(lock);
-            static std::string cur_path;
-            static std::ofstream stream;
-            if (cur_path != path || !stream.is_open()) {
-                if (stream.is_open()) stream.close();
-                cur_path = path;
-                stream.open(path, std::ios::out | std::ios::trunc);
-            }
-            stream << d << "," << past << "," << current << "," << width << "," << request << ","
-                   << (slot.dictionary ? 1 : 0) << "," << static_cast<unsigned>(slot.prof_build_site) << "\n";
-        }
-    } observation {scan_state, IsSparseEligible(segment, scan_state, GetRev2Config()),
-        bool(scan_state.dictionary), !PreferSparseDictionary(segment, scan_state, vector_count, sel_count),
-        uint64_t(scan_state.layout.dict_count), uint64_t(scan_state.cum_sparse_rows),
-        uint64_t(sel_count), uint64_t(vector_count)};
-'''
-    (build_work / "p06_dict_fsst.cpp").write_text(
-        "#include <mutex>\n#include <fstream>\n" + df_txt.replace(marker, marker + p06_hook)
-    )
-    p02_unit_txt = (P02A_DIR / "unit.cpp").read_text()
-    p06_unit = build_work / "p06_unit.cpp"
-    p06_unit.write_text(
-        p02_unit_txt.replace(
-            str(P02A_DIR / "dict_fsst.cpp"),
-            str(build_work / "p06_dict_fsst.cpp"),
-        )
-    )
-
-    # Compile p04_unit.o and p06_unit.o
-    row_p04, = [d for d in cc_list if d["file"].endswith("/ub_duckdb_storage_compression_dict_fsst.cpp")]
-    row_p06, = [d for d in cc_list if d["file"].endswith("/ub_duckdb_storage_compression.cpp")]
-    p04_o = build_work / "p04_unit.o"
-    p06_o = build_work / "p06_unit.o"
-
-    for row, src_cpp, dst_o in [(row_p04, p04_unit, p04_o), (row_p06, p06_unit, p06_o)]:
-        args = shlex.split(row["command"])
-        assert args[0] == "/usr/bin/clang++-12" and args[-4] == "-o" and args[-2] == "-c"
-        cmd = args[:-4] + ["-o", str(dst_o), "-c", str(src_cpp)]
-        subprocess.run(cmd, check=True, timeout=120)
-
-    # Link duckdb_v5_prof with all three override .o units preceding libduckdb_static.a
-    link_line = subprocess.check_output(["ninja", "-t", "commands", "duckdb"], cwd=prof_build_dir, text=True).splitlines()[-1]
-    largs = shlex.split(link_line)
-    assert largs[:3] == [":", "&&", "/usr/bin/clang++-12"] and largs[-2:] == ["&&", ":"]
-    largs = largs[2:-2]
-    idx_o = largs.index("-o")
-    del largs[idx_o : idx_o + 2]
-    for j in range(1, len(largs)):
-        if not largs[j].startswith("-"):
-            p = (prof_build_dir / largs[j]).resolve()
-            assert p.is_file()
-            largs[j] = str(p)
-    link_cmd = [largs[0], str(p09_prof_o), str(p04_o), str(p06_o), "-o", str(prof_dst)] + largs[1:]
-    subprocess.run(link_cmd, check=True, timeout=120)
-    prof_dst.chmod(0o755)
-
-    # Positive control gate on (31, 33) paired layout + P09 demand check
+    # Positive control for the P04 state and P06 outer-selection profilers.
     gate_dir = WORK_DIR / "gate_check"
     if gate_dir.exists():
         shutil.rmtree(gate_dir)
@@ -273,9 +146,8 @@ def build_unified_binaries() -> dict:
 
 
 def run_job_action_and_state_census(threads: int, physcpubind: str) -> dict:
-    spec = json.loads((P05_DIR / "spec.json").read_bytes())
-    ref_digests = json.loads((P05_DIR / "equality_upstream.json").read_bytes())["digests"]
-    sql_map = spec["sql"]
+    sql_map = json.loads((JOB_INPUTS / "queries.json").read_bytes())
+    ref_digests = json.loads((JOB_INPUTS / "upstream_digests.json").read_bytes())
     qnames = sorted(sql_map.keys())
     assert len(qnames) == 113
 
@@ -479,8 +351,7 @@ def run_64c_paired_timing(n_blocks: int = 10, warmups: int = 1, reps: int = 2) -
         print(f"Resuming existing timed summary: {timed_path}", flush=True)
         return json.loads(timed_path.read_bytes())
 
-    spec = json.loads((P05_DIR / "spec.json").read_bytes())
-    sql_map = spec["sql"]
+    sql_map = json.loads((JOB_INPUTS / "queries.json").read_bytes())
     qnames = sorted(sql_map.keys())
     rel_bin = BIN_DIR / "duckdb_v5_rel"
 
@@ -640,7 +511,7 @@ def run_64c_paired_timing(n_blocks: int = 10, warmups: int = 1, reps: int = 2) -
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     if mode in ("gate", "all"):
-        build_unified_binaries()
+        verify_unified_binaries()
     if mode in ("census", "all"):
         run_job_action_and_state_census(64, "0-63")
         run_job_action_and_state_census(8, "0-7")

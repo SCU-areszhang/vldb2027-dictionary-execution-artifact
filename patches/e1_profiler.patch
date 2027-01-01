@@ -1,0 +1,72 @@
+diff --git a/src/storage/compression/dict_fsst/rev2_prof.cpp b/src/storage/compression/dict_fsst/rev2_prof.cpp
+--- a/src/storage/compression/dict_fsst/rev2_prof.cpp
++++ b/src/storage/compression/dict_fsst/rev2_prof.cpp
+@@ -1,3 +1,4 @@
++#include <fstream>
+ #include "duckdb/storage/compression/dict_fsst/rev2_prof.hpp"
+ 
+ #ifdef DUCKDB_REV2_PROF
+@@ -78,7 +79,19 @@
+ 
+ 	void Add(const Rev2SegmentProfRecord &r) {
+ 		std::lock_guard<std::mutex> lk(mu);
+-		segments_total++;
++		if (const char *file = std::getenv("P04_STATE_PATH")) {
++            static std::mutex p04_file_mu;
++            std::lock_guard<std::mutex> p04_lk(p04_file_mu);
++            static std::string cur_path;
++            static std::ofstream stream;
++            if (cur_path != file || !stream.is_open()) {
++                if (stream.is_open()) stream.close();
++                cur_path = file;
++                stream.open(file, std::ios::out | std::ios::trunc);
++            }
++            stream << static_cast<uint64_t>(r.is_dict_fsst) << "," << static_cast<uint64_t>(r.is_sparse_eligible) << "," << static_cast<uint64_t>(r.built_dict) << "," << static_cast<uint64_t>(r.build_site) << "," << static_cast<uint64_t>(r.saw_le32) << "," << static_cast<uint64_t>(r.saw_gt32) << "," << static_cast<uint64_t>(r.dict_count) << "," << static_cast<uint64_t>(r.segment_rows) << "," << static_cast<uint64_t>(r.rows_accessed) << "," << static_cast<uint64_t>(r.distinct_accessed) << "," << static_cast<uint64_t>(r.ensure_decoded_entries) << "," << static_cast<uint64_t>(r.sparse_decoded_entries) << "," << static_cast<uint64_t>(r.wasted_ensure_entries) << "," << static_cast<uint64_t>(r.ensure_decoded_bytes) << "," << static_cast<uint64_t>(r.wasted_ensure_bytes) << "," << static_cast<uint64_t>(r.sparse_copy_vectors) << "," << static_cast<uint64_t>(r.dict_vector_emits) << "," << static_cast<uint64_t>(r.ns_ensure_total) << "\n";
++        }
++        segments_total++;
+ 		if (r.is_dict_fsst) segments_dict_fsst++;
+ 		if (r.is_sparse_eligible) segments_sparse_eligible++;
+ 		if (r.built_dict) {
+diff --git a/src/storage/compression/dict_fsst.cpp b/src/storage/compression/dict_fsst.cpp
+--- a/src/storage/compression/dict_fsst.cpp
++++ b/src/storage/compression/dict_fsst.cpp
+@@ -1,3 +1,5 @@
++#include <mutex>
++#include <fstream>
+ #include "duckdb/storage/compression/dict_fsst/common.hpp"
+ #include "duckdb/storage/compression/dict_fsst/analyze.hpp"
+ #include "duckdb/storage/compression/dict_fsst/compression.hpp"
+@@ -211,6 +213,33 @@
+ 	auto &scan_state = state.scan_state->Cast<CompressedStringScanState>();
+ #ifdef DUCKDB_REV2_PROF
+ 	scan_state.prof_active_site = 2;
++    struct OuterSelectObservation {
++        CompressedStringScanState &slot;
++        const bool eligible;
++        const bool already;
++        const bool request;
++        const uint64_t d, past, current, width;
++        ~OuterSelectObservation() {
++            if (!eligible || already) return;
++            const char *path = std::getenv("P06_SELECT");
++            if (!path) return;
++            static std::mutex lock;
++            std::lock_guard<std::mutex> guard(lock);
++            static std::string cur_path;
++            static std::ofstream stream;
++            if (cur_path != path || !stream.is_open()) {
++                if (stream.is_open()) stream.close();
++                cur_path = path;
++                stream.open(path, std::ios::out | std::ios::trunc);
++            }
++            stream << d << "," << past << "," << current << "," << width << "," << request << ","
++                   << (slot.dictionary ? 1 : 0) << "," << static_cast<unsigned>(slot.prof_build_site) << "\n";
++        }
++    } observation {scan_state, IsSparseEligible(segment, scan_state, GetRev2Config()),
++        bool(scan_state.dictionary), !PreferSparseDictionary(segment, scan_state, vector_count, sel_count),
++        uint64_t(scan_state.layout.dict_count), uint64_t(scan_state.cum_sparse_rows),
++        uint64_t(sel_count), uint64_t(vector_count)};
++
+ 	if (sel_count > 0) {
+ 		if (sel_count <= vector_count / 64) {
+ 			scan_state.prof_saw_le32 = true;

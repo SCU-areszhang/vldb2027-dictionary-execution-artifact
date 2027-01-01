@@ -34,10 +34,11 @@ V5_ROOT = ROOT / "v5_runs"
 BIN_DIR = V5_ROOT / "bin"
 WORK_DIR = V5_ROOT / "E2_demand_2d"
 
-UPSTREAM_BIN = ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb"
+UPSTREAM_BIN = Path(os.environ.get("VLDB_DUCKDB_UPSTREAM_BIN", str(ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb")))
 REL_BIN = BIN_DIR / "duckdb_v5_rel"
 PROF_BIN = BIN_DIR / "duckdb_v5_prof"
-DB_PATH = Path("/dev/shm/vldb_paper/rev2_vldb/v5_e2_demand_2d.duckdb")
+SHM_ROOT = Path(os.environ.get("VLDB_ARTIFACT_SHM", "/dev/shm/vldb_paper"))
+DB_PATH = SHM_ROOT / "rev2_vldb/v5_e2_demand_2d.duckdb"
 
 U_LEVELS = [64, 128, 256, 512, 1024, 2048, 4096, 6272]
 KERNELS = {
@@ -63,6 +64,7 @@ def sha256(p: Path) -> str:
 
 def build_2d_database() -> dict:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     audit_path = WORK_DIR / "db_audit.json"
     if DB_PATH.exists() and audit_path.exists():
         print(f"Resuming verified E2 database: {DB_PATH}", flush=True)

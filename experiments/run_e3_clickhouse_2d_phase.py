@@ -44,20 +44,15 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-sys.path.insert(0, "/root/phase0_memsnap/vldb_paper/rev2_vldb/scripts")
-sys.path.insert(0, "/root/phase0_memsnap/vldb_paper/full_v1/scripts")
-import common_affinity as ca
-import run_p0_3_clickhouse_controlled as p03
-
 ROOT = Path(os.environ.get("VLDB_ARTIFACT_ROOT", "/root/phase0_memsnap/vldb_paper"))
 V5_ROOT = ROOT / "v5_runs"
 WORK_DIR = V5_ROOT / "E3_clickhouse_2d"
-SHM_CH_BASE = Path("/dev/shm/vldb_paper/v5_e3_ch_srv")
-CH_BIN = Path("/root/phase0_memsnap/vldb_paper/full_v1/builds/clickhouse_26_11/clickhouse")
-REV2_CH_DATA = Path("/dev/shm/vldb_paper/rev2_vldb/ch_rev2/data/data/default")
-
-TCP_PORT = 19411
-HTTP_PORT = 19412
+SHM_ROOT = Path(os.environ.get("VLDB_ARTIFACT_SHM", "/dev/shm/vldb_paper"))
+SHM_CH_BASE = SHM_ROOT / "v5_e3_ch_srv"
+CH_BIN = Path(os.environ.get("VLDB_CLICKHOUSE_BIN", str(ROOT / "full_v1/builds/clickhouse_26_11/clickhouse")))
+TCP_PORT = int(os.environ.get("VLDB_E3_TCP_PORT", "19411"))
+HTTP_PORT = int(os.environ.get("VLDB_E3_HTTP_PORT", "19412"))
+STACK_PROTOCOL = {"threads": 64, "cpu_sample_period_ns": 500000, "blocks": 512, "repetitions": 25}
 
 D_IN_GRID = [2048, 4096, 8192, 12288, 16384, 24576, 32768, 65536]
 BASE_DOUTS = [1, 16, 256, 1024, 4096, 16384, 32768, 65536]
@@ -408,82 +403,18 @@ def run_part_a_1c_2d_phase(n_salts: int = 5, n_blocks_per_table: int = 16) -> di
 
 def run_part_b_matched_stacks_and_64c() -> dict:
     out_file = WORK_DIR / "e3_partB_stacks_and_64c.json"
-    if out_file.exists():
+    existing = json.loads(out_file.read_bytes()) if out_file.exists() else {}
+    if existing.get("stack_protocol") != STACK_PROTOCOL or "stacks_16384" not in existing:
+        existing["stacks_16384"] = collect_high_sample_stacks_16384()
+        existing["stack_protocol"] = STACK_PROTOCOL
+        out_file.write_text(json.dumps(existing, indent=2))
+    if "mergetree_64c" in existing:
         print(f"Resuming E3 Part B: {out_file}", flush=True)
-        return json.loads(out_file.read_bytes())
+        return existing
 
-    print("=== E3 Part B: Matched-Regime Sub-Stage Stacks (D_in=16,384) + 64c MergeTree Reversal ===", flush=True)
+    print("=== E3 Part B: 64c MergeTree Reversal ===", flush=True)
     t0 = time.monotonic()
-
-    # 1) Matched-regime stack profiling at D_in = 16,384 across D_out in {1, 16, 256, 1024, 4096, 16384}
-    # Use 128 blocks (8.39M rows, every block = 65,536 rows with exact D_in=16,384) at 4kHz sampling (250,000 ns)
-    stack_douts = [1, 16, 256, 1024, 4096, 16384]
-    cats = [
-        "output_reverse_index_probe",
-        "output_hash_resize",
-        "row_index_remap",
-        "input_minimal_extract",
-        "dict_compaction",
-        "string_expr_kernel",
-        "dict_to_flat_expand",
-        "storage_scan_other",
-    ]
-    stacks_16k = {}
-
-    if SHM_CH_BASE.exists():
-        shutil.rmtree(SHM_CH_BASE)
-    srv1 = IsolatedCHServer(SHM_CH_BASE, physcpubind="0", max_threads=1)
-    srv1.start()
-    try:
-        for dout in stack_douts:
-            build_cell_table(srv1, "stk_tbl", 16384, dout, 128, 8192341, 3391827, insert_threads=1)
-            arm_sqls = {
-                "preserved": "SELECT sum(length(substring(s, 1, 8))) FROM stk_tbl",
-                "cast": "SELECT sum(length(substring(CAST(s AS String), 1, 8))) FROM stk_tbl",
-                "plain": "SELECT sum(length(substring(p, 1, 8))) FROM stk_tbl",
-            }
-            if dout not in (1, 16384):
-                arm_sqls = {"preserved": arm_sqls["preserved"]}
-
-            qmap = {}
-            for ak, sq in arm_sqls.items():
-                srv1.query(sq, {"max_threads": 1, "query_profiler_cpu_time_period_ns": 0})
-                qids = []
-                for r in range(5):
-                    qid = f"stk16k_out{dout}_{ak}_r{r}_{int(time.time()*1e6)}"
-                    srv1.query(sq, {"max_threads": 1, "query_profiler_cpu_time_period_ns": 250000, "query_id": qid})
-                    qids.append(qid)
-                qmap[ak] = qids
-            srv1.query("SYSTEM FLUSH LOGS trace_log")
-
-            for ak, qids in qmap.items():
-                ql = ",".join(f"'{q}'" for q in qids)
-                trows = [
-                    json.loads(ln) for ln in srv1.query(f"""
-                        SELECT count() AS samples,
-                               arraySlice(arrayMap(x -> demangle(addressToSymbol(x)), trace), 1, 24) AS frames
-                        FROM system.trace_log
-                        WHERE trace_type = 'CPU' AND query_id IN ({ql})
-                        GROUP BY frames FORMAT JSONEachRow
-                    """).splitlines() if ln.strip()
-                ]
-                cnts = {c: 0 for c in cats}
-                tot = 0
-                for row in trows:
-                    n = int(row["samples"])
-                    c = classify_stack_v5_substage(row["frames"])
-                    cnts[c] += n
-                    tot += n
-                pct = {c: round(100.0 * cnts[c] / max(1, tot), 2) for c in cats}
-                stacks_16k[f"dout{dout}_{ak}"] = {"total_samples": tot, "counts": cnts, "pct": pct}
-                print(f"  [STACK D_in=16384] dout={dout:5d} {ak:9s} | n={tot:4d} | probe={pct['output_reverse_index_probe']:5.1f}% resize={pct['output_hash_resize']:5.1f}% remap={pct['row_index_remap']:4.1f}% kern={pct['string_expr_kernel']:5.1f}%", flush=True)
-            srv1.query("DROP TABLE stk_tbl SYNC")
-    finally:
-        srv1.stop()
-        if SHM_CH_BASE.exists():
-            shutil.rmtree(SHM_CH_BASE)
-
-    # 2) 64-core MergeTree validation on 256 blocks (16,777,216 rows) across D_in in {4096, 8192, 16384, 32768}
+    # 64-core MergeTree validation uses 256 blocks (16,777,216 rows).
     dins_64c = [4096, 8192, 16384, 32768]
     cells_64c = [(din, dout) for din in dins_64c for dout in sorted(set([1, 256, 4096, din])) if dout <= din]
     raw_64c = {f"{din}_{dout}": {a: {"cpu_ms": [], "wall_ms": []} for a in ("preserved", "cast", "plain")} for din, dout in cells_64c}
@@ -565,9 +496,9 @@ def run_part_b_matched_stacks_and_64c() -> dict:
             flush=True,
         )
 
-    payload = {"stacks_16384": stacks_16k, "mergetree_64c": sum_64c}
-    out_file.write_text(json.dumps(payload, indent=2))
-    return payload
+    existing["mergetree_64c"] = sum_64c
+    out_file.write_text(json.dumps(existing, indent=2))
+    return existing
 
 
 def run_part_c_real_clickbench_urls() -> dict:
@@ -579,9 +510,9 @@ def run_part_c_real_clickbench_urls() -> dict:
 
     print("=== E3 Part C: Real ClickBench URLs Natural Many-to-One (domain/protocol) vs Identity Prefix Reversal ===", flush=True)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
-    tsv_path = Path("/dev/shm/vldb_paper/v5_cb_real_urls.tsv")
-    cb_duck = Path("/dev/shm/vldb_paper/rev2_vldb/clickbench_v69.duckdb")
-    up_duck = ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb"
+    tsv_path = SHM_ROOT / "v5_cb_real_urls.tsv"
+    cb_duck = Path(os.environ.get("VLDB_CLICKBENCH_DB", str(SHM_ROOT / "rev2_vldb/clickbench_v69.duckdb")))
+    up_duck = Path(os.environ.get("VLDB_DUCKDB_UPSTREAM_BIN", str(ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb")))
 
     # Extract 16,384 real distinct non-empty URLs sampled uniformly across domains via hash(URL)
     # so real domains/TLDs/paths span the full ClickBench URL distribution rather than one alphabetical prefix!
@@ -737,10 +668,10 @@ def run_part_c_real_clickbench_urls() -> dict:
     return res_nat
 
 
-def refresh_high_sample_stacks_16384() -> dict:
-    """Collect high-sample (>800 samples/bar) matched D_in=16,384 trace_log stacks on 64c (512 blocks = 33.55M rows) and update e3_partB_stacks_and_64c.json."""
-    out_file = WORK_DIR / "e3_partB_stacks_and_64c.json"
-    existing = json.loads(out_file.read_bytes()) if out_file.exists() else {}
+def collect_high_sample_stacks_16384() -> dict:
+    """Collect the matched 64-core, 0.5 ms trace_log profiles used in Figure 5c."""
+    expected = str(65536 * STACK_PROTOCOL["blocks"] * 8)
+    threads = STACK_PROTOCOL["threads"]
     stack_douts = [1, 16, 256, 1024, 4096, 16384]
     cats = [
         "output_reverse_index_probe",
@@ -755,11 +686,11 @@ def refresh_high_sample_stacks_16384() -> dict:
     stacks_16k = {}
     if SHM_CH_BASE.exists():
         shutil.rmtree(SHM_CH_BASE)
-    srv = IsolatedCHServer(SHM_CH_BASE, physcpubind="0-63", max_threads=64)
+    srv = IsolatedCHServer(SHM_CH_BASE, physcpubind=f"0-{threads - 1}", max_threads=threads)
     srv.start()
     try:
         for dout in stack_douts:
-            build_cell_table(srv, "stk_tbl", 16384, dout, 512, 8192341, 3391827, insert_threads=16)
+            build_cell_table(srv, "stk_tbl", 16384, dout, STACK_PROTOCOL["blocks"], 8192341, 3391827, insert_threads=16)
             arm_sqls = {
                 "preserved": "SELECT sum(length(substring(s, 1, 8))) FROM stk_tbl",
                 "cast": "SELECT sum(length(substring(CAST(s AS String), 1, 8))) FROM stk_tbl",
@@ -769,11 +700,12 @@ def refresh_high_sample_stacks_16384() -> dict:
                 arm_sqls = {"preserved": arm_sqls["preserved"]}
             qmap = {}
             for ak, sq in arm_sqls.items():
-                srv.query(sq, {"max_threads": 64, "query_profiler_cpu_time_period_ns": 0})
+                assert srv.query(sq, {"max_threads": threads, "query_profiler_cpu_time_period_ns": 0}).strip() == expected
                 qids = []
-                for r in range(25):
+                for r in range(STACK_PROTOCOL["repetitions"]):
                     qid = f"stk64_16k_out{dout}_{ak}_r{r}_{int(time.time()*1e6)}"
-                    srv.query(sq, {"max_threads": 64, "query_profiler_cpu_time_period_ns": 500000, "query_id": qid})
+                    settings = {"max_threads": threads, "query_profiler_cpu_time_period_ns": STACK_PROTOCOL["cpu_sample_period_ns"], "query_id": qid}
+                    assert srv.query(sq, settings).strip() == expected
                     qids.append(qid)
                 qmap[ak] = qids
             srv.query("SYSTEM FLUSH LOGS trace_log")
@@ -795,7 +727,9 @@ def refresh_high_sample_stacks_16384() -> dict:
                     c = classify_stack_v5_substage(row["frames"])
                     cnts[c] += n
                     tot += n
-                pct = {c: round(100.0 * cnts[c] / max(1, tot), 2) for c in cats}
+                if not tot:
+                    raise RuntimeError(f"No CPU stack samples for D_out={dout}, arm={ak}")
+                pct = {c: round(100.0 * cnts[c] / tot, 2) for c in cats}
                 stacks_16k[f"dout{dout}_{ak}"] = {"total_samples": tot, "counts": cnts, "pct": pct}
                 print(
                     f"  [STACK 64c D_in=16384] dout={dout:5d} {ak:9s} | n={tot:4d} | "
@@ -808,7 +742,14 @@ def refresh_high_sample_stacks_16384() -> dict:
         srv.stop()
         if SHM_CH_BASE.exists():
             shutil.rmtree(SHM_CH_BASE)
-    existing["stacks_16384"] = stacks_16k
+    return stacks_16k
+
+
+def refresh_high_sample_stacks_16384() -> dict:
+    out_file = WORK_DIR / "e3_partB_stacks_and_64c.json"
+    existing = json.loads(out_file.read_bytes()) if out_file.exists() else {}
+    existing["stacks_16384"] = collect_high_sample_stacks_16384()
+    existing["stack_protocol"] = STACK_PROTOCOL
     out_file.write_text(json.dumps(existing, indent=2))
     return existing
 
@@ -821,7 +762,9 @@ if __name__ == "__main__":
         run_part_a_1c_2d_phase()
     if mode in ("partB", "all"):
         run_part_b_matched_stacks_and_64c()
-    if mode == "refresh_stacks_and_urls":
+    if mode == "stacks":
+        refresh_high_sample_stacks_16384()
+    elif mode == "refresh_stacks_and_urls":
         refresh_high_sample_stacks_16384()
         pC_f = WORK_DIR / "e3_partC_natural_urls.json"
         if pC_f.exists():

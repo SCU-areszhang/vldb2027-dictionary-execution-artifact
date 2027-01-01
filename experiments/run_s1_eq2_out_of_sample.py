@@ -49,10 +49,11 @@ BIN_DIR = V5_ROOT / "bin"
 E2_DIR = V5_ROOT / "E2_demand_2d"
 WORK_DIR = V5_ROOT / "S1_eq2_out_of_sample"
 
-UPSTREAM_BIN = ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb"
+UPSTREAM_BIN = Path(os.environ.get("VLDB_DUCKDB_UPSTREAM_BIN", str(ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb")))
 REL_BIN = BIN_DIR / "duckdb_v5_rel"
 PROF_BIN = BIN_DIR / "duckdb_v5_prof"
-DB_PATH = Path("/dev/shm/vldb_paper/v5_s1_oos_temp.duckdb")
+SHM_ROOT = Path(os.environ.get("VLDB_ARTIFACT_SHM", "/dev/shm/vldb_paper"))
+DB_PATH = SHM_ROOT / "v5_s1_oos_temp.duckdb"
 
 ARMS = {
     "upstream": {},
@@ -176,6 +177,7 @@ def load_frozen_calibration() -> Dict[str, Any]:
 
 def build_s1_database() -> Dict[str, Any]:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     for p in [DB_PATH, Path(str(DB_PATH) + ".wal")]:
         if p.exists():
             p.unlink()

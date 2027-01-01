@@ -19,7 +19,9 @@ This repository contains the archived measurements, claim checks, and figure scr
 │   └── demand.inc                # Dense-slot unseen-ID gather/eval/scatter memoizer implementation
 ├── scripts/
 │   ├── verify_claims.py          # Checks headline values, Tables 2–4 and Figure 7
-│   ├── build_duckdb_v5.sh        # Clones DuckDB bdceff3c1f, applies patches, builds release + profiler
+│   ├── build_duckdb_v5.sh        # Builds upstream, timed release, and profiler CLIs
+│   ├── prepare_benchmark_inputs.py # Imports the pinned IMDb and ClickBench inputs
+│   ├── prepare_e05_control.py    # Generates the E1 fixed-(31,33) control
 │   ├── generate_fig1.py          # Deterministic generator for Figure 1 architecture schematic
 │   ├── generate_v5_figures_v3.py # Base Matplotlib publication plotting routines (Figs. 2 & 4)
 │   ├── generate_v5_figures_v4.py # Master vector figure generator (Figs. 2-7 + plotted_values_audit.json)
@@ -33,6 +35,7 @@ This repository contains the archived measurements, claim checks, and figure scr
 │   ├── run_s3_groupby_topology_perf.py   # F2: 8c single-CCD vs 8-CCD spread vs 64c GroupBy + Zen 4 PMU counters
 │   └── run_s4_ch_hits_proj_attribution.py# F3: 100M-row ClickBench hits_proj layout Pareto & CAST attribution
 └── data/
+    ├── job_inputs/               # 113 JOB queries and upstream result digests
     ├── V5_MASTER_EVIDENCE.json   # Consolidated machine-readable evidence index
     ├── v5_runs/                  # Sealed JSON results for E1-E3 and S1-S4
     ├── r2_frozen/                # Sealed CSV/JSON tables for F1 dual ablation, F2 window & 178Q factorial
@@ -69,12 +72,18 @@ This script:
 
 ---
 
-## Tier 2: Building Unified DuckDB Binaries & Verification Gates (Linux x86-64)
+## Tier 2: Building the DuckDB CLIs (Linux x86-64)
+
+Install Git, CMake, Ninja, the C/C++ toolchain, and `numactl`. The reference build used CMake 3.28.3 and Clang 12. The build compiles three binaries from the pinned source and deposits them where the Tier 3 drivers look for them.
 
 ```bash
-chmod +x scripts/build_duckdb_v5.sh
-./scripts/build_duckdb_v5.sh ./build_duckdb_v5
+export VLDB_ARTIFACT_ROOT="$PWD/run-workspace"
+export CC=clang-12 CXX=clang++-12
+./scripts/build_duckdb_v5.sh "$VLDB_ARTIFACT_ROOT/build" "$VLDB_ARTIFACT_ROOT/v5_runs/bin"
+export VLDB_DUCKDB_UPSTREAM_BIN="$VLDB_ARTIFACT_ROOT/v5_runs/bin/duckdb_upstream"
 ```
+
+The profiler includes the E1 trace hooks. E1's gate checks the hooks against the fixed-(31,33) control database. Binary SHA-256 values listed above identify the original timed and profiler binaries, and rebuilt files can have different hashes.
 
 Runtime environment switches compiled into `duckdb_v5_rel`:
 - `REV2_POLICY` in `{native, always_sparse, always_build, cutoff, segment_aware}` (`REV2_SPARSE_CUTOFF`, `REV2_SEG_ALPHA`)
@@ -87,10 +96,63 @@ Runtime environment switches compiled into `duckdb_v5_rel`:
 
 ## Tier 3: Full Dual-Engine Benchmark Reproduction (Multicore Linux Server)
 
-These drivers use the original prepared benchmark workspace, including the `v69` databases (IMDb/JOB, ClickBench, TPC-H SF30), the pinned ClickHouse binary, helper modules, and prior build inputs. Several drivers use fixed workspace or tmpfs paths. Run them from an equivalent prepared workspace:
+Use a dedicated results directory and a dedicated tmpfs directory. The commands below use the original core and socket placements. S3 additionally needs working Zen 4 performance counters via `perf stat`.
+
+| Environment variable | Input |
+|---|---|
+| `VLDB_ARTIFACT_ROOT` | Results workspace. Driver outputs go under `v5_runs/`. |
+| `VLDB_ARTIFACT_SHM` | Dedicated scratch directory, under tmpfs for the reported methodology. |
+| `VLDB_DUCKDB_UPSTREAM_BIN` | Unmodified CLI from Tier 2. |
+| `VLDB_CLICKHOUSE_BIN` | Official ClickHouse v26.11.18.10 CLI with the recorded SHA-256. |
+| `VLDB_JOB_DB` | Prepared IMDb/JOB DuckDB v69 database. |
+| `VLDB_CONTROL_DB` | Fixed-(31,33) controlled DuckDB database for the E1 profiler gate. |
+| `VLDB_CLEAN_SWEEP_DB` | Prepared e05 clean-sweep DuckDB database for S3. |
+| `VLDB_CLICKBENCH_DB` | Prepared ClickBench DuckDB v69 database for natural URL extraction. |
+| `VLDB_HITS_PARQUET` | ClickBench `hits.parquet` for S4. |
+| `VLDB_CLICKBENCH_SQL` | ClickBench `clickhouse/queries.sql` at commit `cba7e519a5d81d74d35a85736a759b0793b70831`. |
+
+Prepare the three inputs below after setting the Tier 2 variables. The import script validates the original input checksums and table row counts. It extracts the IMDb CSVs into temporary storage, so allocate disk space for the archive, extracted data, and the resulting databases.
 
 ```bash
-export VLDB_ARTIFACT_ROOT=/path/to/vldb_workspace
+mkdir -p "$VLDB_ARTIFACT_ROOT/inputs"
+cd "$VLDB_ARTIFACT_ROOT/inputs"
+curl -fLO https://event.cwi.nl/da/job/imdb.tgz
+curl -fLO https://datasets.clickhouse.com/hits_compatible/hits.parquet
+git clone https://github.com/ClickHouse/ClickBench.git
+git -C ClickBench checkout --detach cba7e519a5d81d74d35a85736a759b0793b70831
+cd - # return to the artifact checkout
+
+export VLDB_ARTIFACT_SHM="/dev/shm/$USER-vldb-artifact"
+mkdir -p "$VLDB_ARTIFACT_SHM"
+export VLDB_JOB_DB="$VLDB_ARTIFACT_SHM/imdb_v69.duckdb"
+export VLDB_CLICKBENCH_DB="$VLDB_ARTIFACT_SHM/clickbench_v69.duckdb"
+export VLDB_CONTROL_DB="$VLDB_ARTIFACT_SHM/e05_ctrl.duckdb"
+export VLDB_HITS_PARQUET="$VLDB_ARTIFACT_ROOT/inputs/hits.parquet"
+export VLDB_CLICKBENCH_SQL="$VLDB_ARTIFACT_ROOT/inputs/ClickBench/clickhouse/queries.sql"
+
+python3 scripts/prepare_benchmark_inputs.py \
+  --duckdb "$VLDB_DUCKDB_UPSTREAM_BIN" --output "$VLDB_JOB_DB" \
+  imdb --archive "$VLDB_ARTIFACT_ROOT/inputs/imdb.tgz"
+python3 scripts/prepare_benchmark_inputs.py \
+  --duckdb "$VLDB_DUCKDB_UPSTREAM_BIN" --output "$VLDB_CLICKBENCH_DB" \
+  clickbench --parquet "$VLDB_HITS_PARQUET" --schema "$VLDB_ARTIFACT_ROOT/inputs/ClickBench/duckdb/create.sql"
+python3 scripts/prepare_e05_control.py --duckdb "$VLDB_DUCKDB_UPSTREAM_BIN" --output "$VLDB_CONTROL_DB"
+```
+
+Download and extract the pinned x86-64 ClickHouse release without installing a system service.
+
+```bash
+mkdir -p "$VLDB_ARTIFACT_ROOT/inputs/clickhouse"
+cd "$VLDB_ARTIFACT_ROOT/inputs/clickhouse"
+curl -fLO https://github.com/ClickHouse/ClickHouse/releases/download/v26.11.18.10-stable/clickhouse-common-static-26.11.18.10-amd64.tgz
+tar -xzf clickhouse-common-static-26.11.18.10-amd64.tgz
+export VLDB_CLICKHOUSE_BIN="$PWD/clickhouse-common-static-26.11.18.10/usr/bin/clickhouse"
+cd -
+```
+
+Set `VLDB_CLEAN_SWEEP_DB` to the prepared S3 database before using the commands below. The historical experiments use separate prepared inputs and have archived summaries in this package. E2 and S1 generate their synthetic tables directly. S1 loads the E2 calibration from the same results workspace.
+
+```bash
 python3 experiments/run_e1_duckdb_v5_attribution.py all
 python3 experiments/run_e2_duckdb_demand_2d.py all
 python3 experiments/run_s1_eq2_out_of_sample.py
@@ -99,6 +161,8 @@ python3 experiments/run_e3_clickhouse_2d_phase.py all
 python3 experiments/run_s2_ch_natural_url_phase.py
 python3 experiments/run_s4_ch_hits_proj_attribution.py
 ```
+
+To collect Figure 5c by itself, run `python3 experiments/run_e3_clickhouse_2d_phase.py stacks`. Both `partB` and `all` use the same 64-core, 500,000 ns CPU sampling protocol, with 512 blocks per table, 25 profiled queries per arm, and the top 24 frames. The output records the sampling configuration. The timed 64-core validation uses separate queries with sampling disabled.
 
 ---
 

@@ -51,13 +51,14 @@ from typing import Any, Dict, List, Optional, Tuple
 ROOT = Path(os.environ.get("VLDB_ARTIFACT_ROOT", "/root/phase0_memsnap/vldb_paper"))
 V5_ROOT = ROOT / "v5_runs"
 WORK_DIR = V5_ROOT / "S4_ch_hits_proj_attribution"
-SHM_CH_BASE = Path("/dev/shm/vldb_paper/v5_s4_ch_srv")
+SHM_ROOT = Path(os.environ.get("VLDB_ARTIFACT_SHM", "/dev/shm/vldb_paper"))
+SHM_CH_BASE = SHM_ROOT / "v5_s4_ch_srv"
 
-CH_BIN = ROOT / "full_v1/builds/clickhouse_26_11/clickhouse"
-UP_DUCK = ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb"
-CB_DUCK = Path("/dev/shm/vldb_paper/rev2_vldb/clickbench_v69.duckdb")
-HITS_PQ = ROOT / "full_v1/data/b3/clickbench/hits.parquet"
-CH_QUERIES_SQL = ROOT / "full_v1/data/b3/ClickBench/clickhouse/queries.sql"
+CH_BIN = Path(os.environ.get("VLDB_CLICKHOUSE_BIN", str(ROOT / "full_v1/builds/clickhouse_26_11/clickhouse")))
+UP_DUCK = Path(os.environ.get("VLDB_DUCKDB_UPSTREAM_BIN", str(ROOT / "full_v1/builds/duckdb_bdceff3c_rel/duckdb")))
+CB_DUCK = Path(os.environ.get("VLDB_CLICKBENCH_DB", str(SHM_ROOT / "rev2_vldb/clickbench_v69.duckdb")))
+HITS_PQ = Path(os.environ.get("VLDB_HITS_PARQUET", str(ROOT / "full_v1/data/b3/clickbench/hits.parquet")))
+CH_QUERIES_SQL = Path(os.environ.get("VLDB_CLICKBENCH_SQL", str(ROOT / "full_v1/data/b3/ClickBench/clickhouse/queries.sql")))
 
 TCP_PORT = 19441
 HTTP_PORT = 19442
@@ -253,7 +254,7 @@ class IsolatedCHServer:
 
 
 def shm_free_gib() -> float:
-    return shutil.disk_usage("/dev/shm").free / (1024.0 ** 3)
+    return shutil.disk_usage(SHM_ROOT).free / (1024.0 ** 3)
 
 
 def rewrite_sql_for_table(raw_sql: str, tbl: str, cast_cols: Optional[List[str]] = None) -> str:
@@ -581,6 +582,7 @@ def run_timed_blocks(
 
 def run_s4() -> Dict[str, Any]:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
+    SHM_ROOT.mkdir(parents=True, exist_ok=True)
     qmap_raw = load_cb_queries()
     t0 = time.monotonic()
 
