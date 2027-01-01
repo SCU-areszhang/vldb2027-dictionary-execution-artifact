@@ -1,0 +1,1310 @@
+{
+  "id": "P01-20261223T073039Z",
+  "seed": 20261223,
+  "started": "2026-12-23T07:30:39.642625",
+  "cwd": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z",
+  "runs": [
+    {
+      "tag": "multiset",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/full_v1/builds/duckdb_bdceff3c_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {},
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*) FROM (SELECT s FROM e05_sparse_eligible WHERE sel_pair_32_32=1 OR sel_pair_31_33=1 GROUP BY s HAVING count(*) FILTER (WHERE sel_pair_32_32=1) <> count(*) FILTER (WHERE sel_pair_31_33=1)) t;\n",
+      "elapsed": 2.4468818679451942,
+      "stdout": "0\n",
+      "stderr": "",
+      "rc": 0
+    },
+    {
+      "tag": "reference",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/full_v1/builds/duckdb_bdceff3c_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {},
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n",
+      "elapsed": 1.1388254035264254,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0
+    },
+    {
+      "tag": "native_32_32",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "native",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/native_32_32.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n",
+      "elapsed": 1.1874861046671867,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 0,
+        "segments_built_eligible": 0,
+        "builds_from_scan": 0,
+        "builds_from_select": 0,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 0,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 0,
+        "total_dict_count_built": 0,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 0,
+        "ensure_decoded_entries": 0,
+        "sparse_decoded_entries": 1006848,
+        "total_decoded_entries": 1006848,
+        "wasted_ensure_entries": 0,
+        "ensure_decoded_bytes": 0,
+        "wasted_ensure_bytes": 0,
+        "a_prep_global": 1.03775,
+        "a_prep_built": 0,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 31464,
+        "dict_vector_emits": 0,
+        "few_rows_true_vecs": 0,
+        "few_rows_false_vecs": 31464,
+        "load_lengths_calls": 5472,
+        "offset_calls": 1006848,
+        "offset_restarts": 0,
+        "offsets_builds": 5472,
+        "length_group_unpacks": 0,
+        "ns_selvec_unpack": 4549643,
+        "ns_load_lengths": 13468219,
+        "ns_offset_prefix": 18055172,
+        "ns_offset_lazy": 669384,
+        "ns_sparse_fsst": 74729578,
+        "ns_ensure_total": 0,
+        "ns_ensure_lengths": 0,
+        "ns_ensure_alloc": 0,
+        "ns_ensure_fsst": 0,
+        "ns_dict_lookup": 0,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          194,
+          5278,
+          0,
+          0,
+          0,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 0,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 125856
+      }
+    },
+    {
+      "tag": "native_31_33",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "native",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/native_31_33.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n",
+      "elapsed": 2.2528049647808075,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 5472,
+        "segments_built_eligible": 5472,
+        "builds_from_scan": 5472,
+        "builds_from_select": 0,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 5472,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 5472,
+        "total_dict_count_built": 21126461,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 970221,
+        "ensure_decoded_entries": 21120989,
+        "sparse_decoded_entries": 169632,
+        "total_decoded_entries": 21290621,
+        "wasted_ensure_entries": 20150768,
+        "ensure_decoded_bytes": 2640123625,
+        "wasted_ensure_bytes": 2518846000,
+        "a_prep_global": 21.9441,
+        "a_prep_built": 21.7693,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 5472,
+        "dict_vector_emits": 25992,
+        "few_rows_true_vecs": 5472,
+        "few_rows_false_vecs": 0,
+        "load_lengths_calls": 5472,
+        "offset_calls": 169632,
+        "offset_restarts": 21571,
+        "offsets_builds": 2858,
+        "length_group_unpacks": 612608,
+        "ns_selvec_unpack": 20660432,
+        "ns_load_lengths": 7176312,
+        "ns_offset_prefix": 10618949,
+        "ns_offset_lazy": 13790400,
+        "ns_sparse_fsst": 13327586,
+        "ns_ensure_total": 1072638653,
+        "ns_ensure_lengths": 7225741,
+        "ns_ensure_alloc": 8941973,
+        "ns_ensure_fsst": 1056265335,
+        "ns_dict_lookup": 2578322,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          0,
+          0,
+          0,
+          0,
+          5472,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          5472,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 51984,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 73872
+      }
+    },
+    {
+      "tag": "cut31_32_32",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "31",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/cut31_32_32.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n",
+      "elapsed": 2.1901699360460043,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 5472,
+        "segments_built_eligible": 5472,
+        "builds_from_scan": 0,
+        "builds_from_select": 5472,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 0,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 5472,
+        "total_dict_count_built": 21126461,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 970221,
+        "ensure_decoded_entries": 21120989,
+        "sparse_decoded_entries": 0,
+        "total_decoded_entries": 21120989,
+        "wasted_ensure_entries": 20150768,
+        "ensure_decoded_bytes": 2640123625,
+        "wasted_ensure_bytes": 2518846000,
+        "a_prep_global": 21.7693,
+        "a_prep_built": 21.7693,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 0,
+        "dict_vector_emits": 31464,
+        "few_rows_true_vecs": 0,
+        "few_rows_false_vecs": 0,
+        "load_lengths_calls": 5472,
+        "offset_calls": 0,
+        "offset_restarts": 0,
+        "offsets_builds": 0,
+        "length_group_unpacks": 0,
+        "ns_selvec_unpack": 0,
+        "ns_load_lengths": 0,
+        "ns_offset_prefix": 0,
+        "ns_offset_lazy": 0,
+        "ns_sparse_fsst": 0,
+        "ns_ensure_total": 1081513532,
+        "ns_ensure_lengths": 16805898,
+        "ns_ensure_alloc": 9120368,
+        "ns_ensure_fsst": 1055317550,
+        "ns_dict_lookup": 10935298,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          0,
+          0,
+          0,
+          0,
+          5472,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          5472,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 62928,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 62928
+      }
+    },
+    {
+      "tag": "cut31_31_33",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "31",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/cut31_31_33.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n",
+      "elapsed": 2.249721795320511,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 5472,
+        "segments_built_eligible": 5472,
+        "builds_from_scan": 5472,
+        "builds_from_select": 0,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 5472,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 5472,
+        "total_dict_count_built": 21126461,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 970221,
+        "ensure_decoded_entries": 21120989,
+        "sparse_decoded_entries": 169632,
+        "total_decoded_entries": 21290621,
+        "wasted_ensure_entries": 20150768,
+        "ensure_decoded_bytes": 2640123625,
+        "wasted_ensure_bytes": 2518846000,
+        "a_prep_global": 21.9441,
+        "a_prep_built": 21.7693,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 5472,
+        "dict_vector_emits": 25992,
+        "few_rows_true_vecs": 5472,
+        "few_rows_false_vecs": 0,
+        "load_lengths_calls": 5472,
+        "offset_calls": 169632,
+        "offset_restarts": 21571,
+        "offsets_builds": 2858,
+        "length_group_unpacks": 612608,
+        "ns_selvec_unpack": 20765033,
+        "ns_load_lengths": 7283372,
+        "ns_offset_prefix": 10502471,
+        "ns_offset_lazy": 13815618,
+        "ns_sparse_fsst": 13724310,
+        "ns_ensure_total": 1072159414,
+        "ns_ensure_lengths": 7218723,
+        "ns_ensure_alloc": 8502603,
+        "ns_ensure_fsst": 1056234979,
+        "ns_dict_lookup": 2567047,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          0,
+          0,
+          0,
+          0,
+          5472,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          5472,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 51984,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 73872
+      }
+    },
+    {
+      "tag": "cut33_32_32",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "33",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/cut33_32_32.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n",
+      "elapsed": 1.1795670203864574,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 0,
+        "segments_built_eligible": 0,
+        "builds_from_scan": 0,
+        "builds_from_select": 0,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 0,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 0,
+        "total_dict_count_built": 0,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 0,
+        "ensure_decoded_entries": 0,
+        "sparse_decoded_entries": 1006848,
+        "total_decoded_entries": 1006848,
+        "wasted_ensure_entries": 0,
+        "ensure_decoded_bytes": 0,
+        "wasted_ensure_bytes": 0,
+        "a_prep_global": 1.03775,
+        "a_prep_built": 0,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 31464,
+        "dict_vector_emits": 0,
+        "few_rows_true_vecs": 0,
+        "few_rows_false_vecs": 31464,
+        "load_lengths_calls": 5472,
+        "offset_calls": 1006848,
+        "offset_restarts": 0,
+        "offsets_builds": 5472,
+        "length_group_unpacks": 0,
+        "ns_selvec_unpack": 4572704,
+        "ns_load_lengths": 13350634,
+        "ns_offset_prefix": 17972719,
+        "ns_offset_lazy": 670802,
+        "ns_sparse_fsst": 74373616,
+        "ns_ensure_total": 0,
+        "ns_ensure_lengths": 0,
+        "ns_ensure_alloc": 0,
+        "ns_ensure_fsst": 0,
+        "ns_dict_lookup": 0,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          194,
+          5278,
+          0,
+          0,
+          0,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 0,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 125856
+      }
+    },
+    {
+      "tag": "cut33_31_33",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "33",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/cut33_31_33.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n",
+      "elapsed": 1.2008961271494627,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 0,
+        "segments_built_eligible": 0,
+        "builds_from_scan": 0,
+        "builds_from_select": 0,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 5472,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 0,
+        "total_dict_count_built": 0,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 0,
+        "ensure_decoded_entries": 0,
+        "sparse_decoded_entries": 1006848,
+        "total_decoded_entries": 1006848,
+        "wasted_ensure_entries": 0,
+        "ensure_decoded_bytes": 0,
+        "wasted_ensure_bytes": 0,
+        "a_prep_global": 1.03775,
+        "a_prep_built": 0,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 31464,
+        "dict_vector_emits": 0,
+        "few_rows_true_vecs": 15732,
+        "few_rows_false_vecs": 15732,
+        "load_lengths_calls": 5472,
+        "offset_calls": 1006848,
+        "offset_restarts": 21571,
+        "offsets_builds": 5472,
+        "length_group_unpacks": 612608,
+        "ns_selvec_unpack": 4530071,
+        "ns_load_lengths": 13312388,
+        "ns_offset_prefix": 17973165,
+        "ns_offset_lazy": 14681244,
+        "ns_sparse_fsst": 76231528,
+        "ns_ensure_total": 0,
+        "ns_ensure_lengths": 0,
+        "ns_ensure_alloc": 0,
+        "ns_ensure_fsst": 0,
+        "ns_dict_lookup": 0,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          194,
+          5278,
+          0,
+          0,
+          0,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 0,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 125856
+      }
+    },
+    {
+      "tag": "sparse_32_32",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "always_sparse",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/sparse_32_32.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n",
+      "elapsed": 1.1801210083067417,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 0,
+        "segments_built_eligible": 0,
+        "builds_from_scan": 0,
+        "builds_from_select": 0,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 0,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 0,
+        "total_dict_count_built": 0,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 0,
+        "ensure_decoded_entries": 0,
+        "sparse_decoded_entries": 1006848,
+        "total_decoded_entries": 1006848,
+        "wasted_ensure_entries": 0,
+        "ensure_decoded_bytes": 0,
+        "wasted_ensure_bytes": 0,
+        "a_prep_global": 1.03775,
+        "a_prep_built": 0,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 31464,
+        "dict_vector_emits": 0,
+        "few_rows_true_vecs": 0,
+        "few_rows_false_vecs": 31464,
+        "load_lengths_calls": 5472,
+        "offset_calls": 1006848,
+        "offset_restarts": 0,
+        "offsets_builds": 5472,
+        "length_group_unpacks": 0,
+        "ns_selvec_unpack": 4582889,
+        "ns_load_lengths": 13484088,
+        "ns_offset_prefix": 18010579,
+        "ns_offset_lazy": 673861,
+        "ns_sparse_fsst": 74576882,
+        "ns_ensure_total": 0,
+        "ns_ensure_lengths": 0,
+        "ns_ensure_alloc": 0,
+        "ns_ensure_fsst": 0,
+        "ns_dict_lookup": 0,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          194,
+          5278,
+          0,
+          0,
+          0,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 0,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 125856
+      }
+    },
+    {
+      "tag": "sparse_31_33",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_prof/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "always_sparse",
+        "REV2_FEW_ROWS_CUTOFF": "32",
+        "REV2_PROF_OUT": "/root/phase0_memsnap/vldb_paper/independent_runs/P01-20261223T073039Z/sparse_31_33.json"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n",
+      "elapsed": 1.1902996227145195,
+      "stdout": "1006848,142197562\n",
+      "stderr": "",
+      "rc": 0,
+      "prof": {
+        "segments_total": 5472,
+        "segments_dict_fsst": 5472,
+        "segments_sparse_eligible": 5472,
+        "segments_built": 0,
+        "segments_built_eligible": 0,
+        "builds_from_scan": 0,
+        "builds_from_select": 0,
+        "builds_from_filter": 0,
+        "segments_straddling_32": 5472,
+        "segments_with_access": 5472,
+        "segments_built_with_access": 0,
+        "total_dict_count_built": 0,
+        "rows_accessed": 1006848,
+        "distinct_accessed": 970221,
+        "distinct_accessed_in_built": 0,
+        "ensure_decoded_entries": 0,
+        "sparse_decoded_entries": 1006848,
+        "total_decoded_entries": 1006848,
+        "wasted_ensure_entries": 0,
+        "ensure_decoded_bytes": 0,
+        "wasted_ensure_bytes": 0,
+        "a_prep_global": 1.03775,
+        "a_prep_built": 0,
+        "row_reuse_factor": 1.03775,
+        "sparse_copy_vectors": 31464,
+        "dict_vector_emits": 0,
+        "few_rows_true_vecs": 15732,
+        "few_rows_false_vecs": 15732,
+        "load_lengths_calls": 5472,
+        "offset_calls": 1006848,
+        "offset_restarts": 21571,
+        "offsets_builds": 5472,
+        "length_group_unpacks": 612608,
+        "ns_selvec_unpack": 4505785,
+        "ns_load_lengths": 13287673,
+        "ns_offset_prefix": 17849346,
+        "ns_offset_lazy": 13819491,
+        "ns_sparse_fsst": 74534660,
+        "ns_ensure_total": 0,
+        "ns_ensure_lengths": 0,
+        "ns_ensure_alloc": 0,
+        "ns_ensure_fsst": 0,
+        "ns_dict_lookup": 0,
+        "ns_filter_cache": 0,
+        "aprep_buckets_all": [
+          194,
+          5278,
+          0,
+          0,
+          0,
+          0
+        ],
+        "aprep_buckets_built": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expr_dict_opt_fill_skips": 0,
+        "expr_dict_opt_builds": 0,
+        "expr_dict_opt_entries_eval": 0,
+        "expr_dict_opt_cache_hits": 0,
+        "expr_dict_opt_non_dict_input": 125856
+      }
+    },
+    {
+      "tag": "b0_native",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "native",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 4.949317656457424,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.579214 user 1.242569 sys 0.335697\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.610045 user 0.301273 sys 0.308407\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 1579.214,
+          "cpu": 1578.266
+        },
+        "32_32": {
+          "wall": 610.045,
+          "cpu": 609.68
+        }
+      }
+    },
+    {
+      "tag": "b0_cut33",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "33",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n",
+      "elapsed": 2.7612609807401896,
+      "stdout": "32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.536142 user 0.255835 sys 0.279942\n31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.536483 user 0.267988 sys 0.268117\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "32_32": {
+          "wall": 536.142,
+          "cpu": 535.7769999999999
+        },
+        "31_33": {
+          "wall": 536.4830000000001,
+          "cpu": 536.105
+        }
+      }
+    },
+    {
+      "tag": "b0_cut31",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "31",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 7.105472836643457,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.596795 user 1.255416 sys 0.340243\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.729661 user 1.233485 sys 0.495020\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 1596.795,
+          "cpu": 1595.659
+        },
+        "32_32": {
+          "wall": 1729.6609999999998,
+          "cpu": 1728.5049999999999
+        }
+      }
+    },
+    {
+      "tag": "b0_upstream",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/full_v1/builds/duckdb_bdceff3c_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {},
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 4.972694575786591,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.580530 user 1.299360 sys 0.279928\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.625365 user 0.262009 sys 0.362859\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 1580.53,
+          "cpu": 1579.288
+        },
+        "32_32": {
+          "wall": 625.3649999999999,
+          "cpu": 624.8679999999999
+        }
+      }
+    },
+    {
+      "tag": "b0_sparse",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "always_sparse",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n",
+      "elapsed": 2.749773073941469,
+      "stdout": "32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.534539 user 0.312615 sys 0.221472\n31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.533527 user 0.268468 sys 0.264648\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "32_32": {
+          "wall": 534.539,
+          "cpu": 534.087
+        },
+        "31_33": {
+          "wall": 533.5269999999999,
+          "cpu": 533.1159999999999
+        }
+      }
+    },
+    {
+      "tag": "b1_cut33",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "33",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 2.783307123929262,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.548265 user 0.267641 sys 0.280048\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.536185 user 0.283727 sys 0.251989\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 548.265,
+          "cpu": 547.6890000000001
+        },
+        "32_32": {
+          "wall": 536.1850000000001,
+          "cpu": 535.7160000000001
+        }
+      }
+    },
+    {
+      "tag": "b1_native",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "native",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n",
+      "elapsed": 5.094493895769119,
+      "stdout": "32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.538236 user 0.259003 sys 0.278849\n31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.786228 user 1.321742 sys 0.463118\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "32_32": {
+          "wall": 538.2360000000001,
+          "cpu": 537.852
+        },
+        "31_33": {
+          "wall": 1786.2279999999998,
+          "cpu": 1784.86
+        }
+      }
+    },
+    {
+      "tag": "b1_sparse",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "always_sparse",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n",
+      "elapsed": 2.7655118871480227,
+      "stdout": "32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.539416 user 0.295412 sys 0.243410\n31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.537937 user 0.252611 sys 0.284807\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "32_32": {
+          "wall": 539.416,
+          "cpu": 538.822
+        },
+        "31_33": {
+          "wall": 537.937,
+          "cpu": 537.418
+        }
+      }
+    },
+    {
+      "tag": "b1_upstream",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/full_v1/builds/duckdb_bdceff3c_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {},
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 4.986963862553239,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.590522 user 1.308770 sys 0.280578\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.621947 user 0.245100 sys 0.376304\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 1590.522,
+          "cpu": 1589.348
+        },
+        "32_32": {
+          "wall": 621.947,
+          "cpu": 621.4040000000001
+        }
+      }
+    },
+    {
+      "tag": "b1_cut31",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "31",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 7.089575940743089,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.585723 user 1.352423 sys 0.232216\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.727775 user 1.222938 sys 0.503570\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 1585.723,
+          "cpu": 1584.639
+        },
+        "32_32": {
+          "wall": 1727.775,
+          "cpu": 1726.508
+        }
+      }
+    },
+    {
+      "tag": "b2_native",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "native",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 4.977399902418256,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.583525 user 1.270644 sys 0.311680\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.622423 user 0.273384 sys 0.348384\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 1583.525,
+          "cpu": 1582.324
+        },
+        "32_32": {
+          "wall": 622.423,
+          "cpu": 621.7680000000001
+        }
+      }
+    },
+    {
+      "tag": "b2_cut33",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "33",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 2.762270960956812,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.546633 user 0.243165 sys 0.302996\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.534747 user 0.211346 sys 0.323023\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 546.633,
+          "cpu": 546.1610000000001
+        },
+        "32_32": {
+          "wall": 534.747,
+          "cpu": 534.369
+        }
+      }
+    },
+    {
+      "tag": "b2_sparse",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "always_sparse",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 2.7557083517313004,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.538681 user 0.239329 sys 0.298929\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.532052 user 0.279728 sys 0.251845\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 538.6809999999999,
+          "cpu": 538.258
+        },
+        "32_32": {
+          "wall": 532.052,
+          "cpu": 531.573
+        }
+      }
+    },
+    {
+      "tag": "b2_upstream",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/full_v1/builds/duckdb_bdceff3c_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {},
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n",
+      "elapsed": 5.0833894815295935,
+      "stdout": "32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 0.542112 user 0.231057 sys 0.310563\n31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.778250 user 1.381803 sys 0.395230\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "32_32": {
+          "wall": 542.1120000000001,
+          "cpu": 541.62
+        },
+        "31_33": {
+          "wall": 1778.25,
+          "cpu": 1777.033
+        }
+      }
+    },
+    {
+      "tag": "b2_cut31",
+      "cmd": [
+        "taskset",
+        "-c",
+        "0",
+        "/root/phase0_memsnap/vldb_paper/rev2_vldb/builds/duckdb_rev2_rel/duckdb",
+        "-readonly",
+        "/dev/shm/vldb_paper/full_v1/e05_ctrl.duckdb",
+        "-batch",
+        "-csv",
+        "-noheader",
+        "-bail"
+      ],
+      "env": {
+        "REV2_POLICY": "cutoff",
+        "REV2_SPARSE_CUTOFF": "31",
+        "REV2_FEW_ROWS_CUTOFF": "32"
+      },
+      "sql": "SET threads=1; SET memory_limit='1GiB'; SET max_temp_directory_size='0B';\n.print 31_33\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_31_33 = 1;\n.timer off\n.print 32_32\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer on 6\nSELECT count(*), sum(ascii(substr(s, 40, 1)) + ascii(substr(s, 120, 1))) FROM e05_sparse_eligible WHERE sel_pair_32_32 = 1;\n.timer off\n",
+      "elapsed": 7.103095104917884,
+      "stdout": "31_33\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.591320 user 1.310493 sys 0.279619\n32_32\n1006848,142197562\n1006848,142197562\nRun Time (s): real 1.731836 user 1.299051 sys 0.431670\n",
+      "stderr": "",
+      "rc": 0,
+      "times_ms": {
+        "31_33": {
+          "wall": 1591.3200000000002,
+          "cpu": 1590.112
+        },
+        "32_32": {
+          "wall": 1731.836,
+          "cpu": 1730.721
+        }
+      }
+    }
+  ],
+  "complete": true,
+  "db_sha256": "91d992ac90371ef24489c6d9ffd526b4b49ab24957c13eb97ad0d1358269fe42",
+  "binary_sha256": {
+    "duckdb_rev2_rel": "0329d716946178717bb71c5bb65ab6b7e6fd06a1a91272599cb111ccf1439bd8",
+    "duckdb_rev2_prof": "da56f69f356b257f38857a513bcf17b11d39d09a044dada1a8bbfbb2aa7829ca",
+    "duckdb_rev2_asan": "11039198a41347a41dcc7965472014ed3993e59c6cfd9ecb293b2a0a4f17b1ab",
+    "duckdb_rev2_tsan": "f56d8321bb6b31f3d01264bddac553f620ae2b837f38b8a6a210ab3f8aeeb57e",
+    "duckdb_bdceff3c_rel": "b8a9a8f33144bd703aad4d75e60fe728c94f544ee609b816b9aa60ddbd2be879",
+    "clickhouse_26_11": "ceeaac74138a8fc3e01a5960ced3566b35f2d484d989ca68d372983e2a2bbdea",
+    "duckdb_v201_rel": "e10bfa440060b031bfc39cb144a3157555cd12189ed4c9b23b928c42d8b3277f",
+    "slm_repaired_rel": "10e48f77358d29036c89913556f105edd63fb1268095b8ff553fd47e91fd08fe"
+  },
+  "seconds": 87.27954671159387
+}

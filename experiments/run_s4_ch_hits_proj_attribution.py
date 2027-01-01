@@ -45,6 +45,7 @@ import statistics as st
 import subprocess
 import time
 import urllib.parse
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -226,7 +227,7 @@ class IsolatedCHServer:
                     self._conn = http.client.HTTPConnection("127.0.0.1", HTTP_PORT, timeout=600)
                 self._conn.request("POST", "/" + qs, body=sql.encode("utf-8"))
                 resp = self._conn.getresponse()
-                body = resp.read().decode("utf-8", errors="replace")
+                body = resp.read().decode("utf-8", errors="surrogateescape")
                 if resp.status != 200:
                     raise RuntimeError(f"CH HTTP {resp.status}: {body[:600]}")
                 return body
@@ -403,44 +404,52 @@ def create_proj_table(
 
 
 def verify_outputs_against_reference(srv: IsolatedCHServer, qmap_raw: Dict[str, str], arms: Dict[str, Tuple[str, Optional[List[str]]]]) -> None:
-    """Verify every arm produces valid, matching results against `str_lz4` (with tie-key equivalence for top-K ties on CB_Q23/CB_Q18/CB_Q33/CB_Q38)."""
-    tie_agg_checks = {
-        # CB_Q23 orders by EventTime LIMIT 10 (many rows share minimum EventTime); verify exact min EventTime & total count!
-        "CB_Q23": "SELECT count(), min(EventTime) FROM {tbl} WHERE {url_expr} LIKE '%google%'",
-        # CB_Q18 orders by COUNT(*) DESC LIMIT 10; compare multiset of top-10 COUNT(*) values!
-        "CB_Q18": "SELECT c FROM (SELECT UserID, extract(minute FROM EventTime) AS m, {sp_expr} AS sp, COUNT(*) AS c FROM {tbl} GROUP BY UserID, m, sp ORDER BY c DESC LIMIT 10)",
+    """Check top-K rank keys and full-row membership against the reference."""
+    rank_columns = {
+        "CB_Q10": 1, "CB_Q13": 1, "CB_Q18": 3, "CB_Q23": 4,
+        "CB_Q27": 1, "CB_Q28": 1, "CB_Q33": 1, "CB_Q38": 1,
     }
+    settings = {"max_threads": 64, "use_uncompressed_cache": 0}
     for qid in ALL_TARGET_QS:
         raw_q = qmap_raw[qid]
         ref_sql = rewrite_sql_for_table(raw_q, "hits_proj_str_lz4", None)
-        ref_out = srv.query(ref_sql + " FORMAT TabSeparatedRaw", {"max_threads": 64, "use_uncompressed_cache": 0}).strip()
+        ref_out = srv.query(ref_sql + " FORMAT TabSeparated", settings).split("\n")[:-1]
+        rank_column = rank_columns.get(qid)
+        ref_ranks = [row.split("\t")[rank_column] for row in ref_out] if rank_column is not None else []
+        candidates = {}
         for aname, (tbl, ccols) in arms.items():
             if aname == "str_lz4":
                 continue
             asql = rewrite_sql_for_table(raw_q, tbl, ccols)
-            aout = srv.query(asql + " FORMAT TabSeparatedRaw", {"max_threads": 64, "use_uncompressed_cache": 0}).strip()
-            if aout != ref_out:
-                if qid in tie_agg_checks:
-                    url_e = "CAST(URL AS String)" if (ccols and "URL" in ccols) else "URL"
-                    sp_e = "CAST(SearchPhrase AS String)" if (ccols and "SearchPhrase" in ccols) else "SearchPhrase"
-                    chk_ref = srv.query(
-                        tie_agg_checks[qid].format(tbl="hits_proj_str_lz4", url_expr="URL", sp_expr="SearchPhrase")
-                        + " FORMAT TabSeparatedRaw",
-                        {"max_threads": 64},
-                    ).strip()
-                    chk_arm = srv.query(
-                        tie_agg_checks[qid].format(tbl=tbl, url_expr=url_e, sp_expr=sp_e)
-                        + " FORMAT TabSeparatedRaw",
-                        {"max_threads": 64},
-                    ).strip()
-                    assert chk_arm == chk_ref, (qid, aname, chk_arm[:200], chk_ref[:200])
-                else:
-                    # Check sorted lines (in case tie order differs for identical counts)
-                    r_cnts = [ln.split("\t")[-1] for ln in ref_out.splitlines()]
-                    a_cnts = [ln.split("\t")[-1] for ln in aout.splitlines()]
-                    assert r_cnts == a_cnts and len(ref_out.splitlines()) == len(aout.splitlines()), (
-                        qid, aname, aout[:300], ref_out[:300]
-                    )
+            aout = srv.query(asql + " FORMAT TabSeparated", settings).split("\n")[:-1]
+            if rank_column is None:
+                assert aout == ref_out, (qid, aname, "query result differs")
+                continue
+            assert [row.split("\t")[rank_column] for row in aout] == ref_ranks, (
+                qid, aname, "top-K ordering keys differ"
+            )
+            if Counter(aout) != Counter(ref_out):
+                candidates[aname] = Counter(
+                    (row + "\n").encode("utf-8", errors="surrogateescape").hex().upper()
+                    for row in aout
+                )
+        if candidates:
+            # Run the reference without its final ORDER BY and LIMIT. At a tie
+            # boundary any row with the right rank is legal up to its multiplicity.
+            end = re.search(r"\s+ORDER BY [^;]+ LIMIT \d+(?: OFFSET \d+)?$", ref_sql, re.I)
+            assert end is not None, (qid, "expected the pinned ClickBench top-K query")
+            keys = sorted({key for rows in candidates.values() for key in rows})
+            rows = srv.query(
+                "SELECT hex(formatRow('TabSeparated', *)) AS row_key, count() "
+                f"FROM ({ref_sql[:end.start()]}) GROUP BY row_key "
+                f"HAVING row_key IN ({','.join(map(repr, keys))}) FORMAT TabSeparated",
+                settings,
+            )
+            reference = {key: int(count) for key, count in (row.split("\t") for row in rows.splitlines())}
+            for aname, result in candidates.items():
+                assert all(count <= reference.get(key, 0) for key, count in result.items()), (
+                    qid, aname, "top-K result contains a row or duplicate absent from the reference"
+                )
     print(f"[S4 GATE] Verified exact / tie-aware output equivalence across {len(arms)} arms x {len(ALL_TARGET_QS)} queries", flush=True)
 
 

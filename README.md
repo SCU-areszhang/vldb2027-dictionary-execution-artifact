@@ -2,7 +2,7 @@
 
 **Paper**: *When Do Dictionary Optimizations Backfire? Hidden Cost Couplings in Compressed String Execution [Experiment, Analysis \& Benchmark]*
 
-This repository contains the archived measurements, claim checks, and figure scripts for the paper. It also provides engine patches, build scripts, and the drivers used in the prepared benchmark workspace.
+This repository contains the archived measurements, claim checks, figure generators, and experiment drivers for the paper.
 
 ---
 
@@ -22,11 +22,15 @@ This repository contains the archived measurements, claim checks, and figure scr
 │   ├── build_duckdb_v5.sh        # Builds upstream, timed release, and profiler CLIs
 │   ├── prepare_benchmark_inputs.py # Imports the pinned IMDb and ClickBench inputs
 │   ├── prepare_e05_control.py    # Generates the E1 fixed-(31,33) control
+│   ├── prepare_s3_input.py       # Restores and verifies the original S3 database
+│   ├── prepare_tpch_input.py     # Generates the TPC-H SF30 database
 │   ├── generate_fig1.py          # Deterministic generator for Figure 1 architecture schematic
 │   ├── generate_v5_figures_v3.py # Base Matplotlib publication plotting routines (Figs. 2 & 4)
 │   ├── generate_v5_figures_v4.py # Master vector figure generator (Figs. 2-7 + plotted_values_audit.json)
 │   └── build_master_evidence.py  # Consolidates per-experiment JSON/CSV outputs into V5_MASTER_EVIDENCE.json
 ├── experiments/
+│   ├── historical/              # Original historical protocols and replay inputs
+│   ├── run_historical.py        # Runs the protocols in separate workspaces
 │   ├── run_e1_duckdb_v5_attribution.py   # F1/E1: 113-query JOB 64c/8c census & N=10 64c attribution
 │   ├── run_e2_duckdb_demand_2d.py        # F2: U x c_e 2D grid (strlen, instr, levenshtein) & CB Q27/Q28
 │   ├── run_e3_clickhouse_2d_phase.py     # F3: ClickHouse 50-cell D_in x D_out MergeTree phase grid & stacks
@@ -111,7 +115,7 @@ Use a dedicated results directory and a dedicated tmpfs directory. The commands 
 | `VLDB_HITS_PARQUET` | ClickBench `hits.parquet` for S4. |
 | `VLDB_CLICKBENCH_SQL` | ClickBench `clickhouse/queries.sql` at commit `cba7e519a5d81d74d35a85736a759b0793b70831`. |
 
-Prepare the three inputs below after setting the Tier 2 variables. The import script validates the original input checksums and table row counts. It extracts the IMDb CSVs into temporary storage, so allocate disk space for the archive, extracted data, and the resulting databases.
+Prepare the inputs below after setting the Tier 2 variables. The import script validates the original input checksums and table row counts. Allocate disk space for the original archives, extracted IMDb CSVs, and build outputs. The databases and ClickHouse layouts also require tmpfs space. Run the campaigns serially on an otherwise idle server.
 
 ```bash
 mkdir -p "$VLDB_ARTIFACT_ROOT/inputs"
@@ -122,21 +126,23 @@ git clone https://github.com/ClickHouse/ClickBench.git
 git -C ClickBench checkout --detach cba7e519a5d81d74d35a85736a759b0793b70831
 cd - # return to the artifact checkout
 
-export VLDB_ARTIFACT_SHM="/dev/shm/$USER-vldb-artifact"
-mkdir -p "$VLDB_ARTIFACT_SHM"
+export VLDB_ARTIFACT_SHM="$(mktemp -d /dev/shm/vldb-artifact.XXXXXXXX)"
 export VLDB_JOB_DB="$VLDB_ARTIFACT_SHM/imdb_v69.duckdb"
 export VLDB_CLICKBENCH_DB="$VLDB_ARTIFACT_SHM/clickbench_v69.duckdb"
 export VLDB_CONTROL_DB="$VLDB_ARTIFACT_SHM/e05_ctrl.duckdb"
+export VLDB_CLEAN_SWEEP_DB="$VLDB_ARTIFACT_SHM/e05_clean_sweep.duckdb"
 export VLDB_HITS_PARQUET="$VLDB_ARTIFACT_ROOT/inputs/hits.parquet"
 export VLDB_CLICKBENCH_SQL="$VLDB_ARTIFACT_ROOT/inputs/ClickBench/clickhouse/queries.sql"
 
-python3 scripts/prepare_benchmark_inputs.py \
+numactl --physcpubind=0 --membind=0 python3 scripts/prepare_benchmark_inputs.py \
   --duckdb "$VLDB_DUCKDB_UPSTREAM_BIN" --output "$VLDB_JOB_DB" \
   imdb --archive "$VLDB_ARTIFACT_ROOT/inputs/imdb.tgz"
-python3 scripts/prepare_benchmark_inputs.py \
+numactl --physcpubind=0 --membind=0 python3 scripts/prepare_benchmark_inputs.py \
   --duckdb "$VLDB_DUCKDB_UPSTREAM_BIN" --output "$VLDB_CLICKBENCH_DB" \
   clickbench --parquet "$VLDB_HITS_PARQUET" --schema "$VLDB_ARTIFACT_ROOT/inputs/ClickBench/duckdb/create.sql"
-python3 scripts/prepare_e05_control.py --duckdb "$VLDB_DUCKDB_UPSTREAM_BIN" --output "$VLDB_CONTROL_DB"
+numactl --physcpubind=0 --membind=0 python3 scripts/prepare_e05_control.py \
+  --duckdb "$VLDB_DUCKDB_UPSTREAM_BIN" --output "$VLDB_CONTROL_DB"
+numactl --physcpubind=0 --membind=0 python3 scripts/prepare_s3_input.py --output "$VLDB_CLEAN_SWEEP_DB"
 ```
 
 Download and extract the pinned x86-64 ClickHouse release without installing a system service.
@@ -150,7 +156,9 @@ export VLDB_CLICKHOUSE_BIN="$PWD/clickhouse-common-static-26.11.18.10/usr/bin/cl
 cd -
 ```
 
-Set `VLDB_CLEAN_SWEEP_DB` to the prepared S3 database before using the commands below. The historical experiments use separate prepared inputs and have archived summaries in this package. E2 and S1 generate their synthetic tables directly. S1 loads the E2 calibration from the same results workspace.
+The S3 input is the original 777,269,248-byte DuckDB file. The preparation script checks the SHA-256 of the release asset and of the restored database. For an offline run, pass `--archive /path/to/e05_clean_sweep.duckdb.gz` to the same script.
+
+E2 and S1 generate their synthetic tables directly. S1 loads the E2 calibration from the same results workspace.
 
 ```bash
 python3 experiments/run_e1_duckdb_v5_attribution.py all
@@ -164,6 +172,10 @@ python3 experiments/run_s4_ch_hits_proj_attribution.py
 
 To collect Figure 5c by itself, run `python3 experiments/run_e3_clickhouse_2d_phase.py stacks`. Both `partB` and `all` use the same 64-core, 500,000 ns CPU sampling protocol, with 512 blocks per table, 25 profiled queries per arm, and the top 24 frames. The output records the sampling configuration. The timed 64-core validation uses separate queries with sampling disabled.
 
+### Historical experiments
+
+The fixed-row-ID controls, occupancy and reuse-window sweeps, 178-query policy factorial, fixed-fill memoization comparison, and ClickHouse single-factor controls have separate experiment drivers. [Historical replay guide](experiments/historical/README.md)
+
 ---
 
 ## Paper-to-Artifact Traceability Matrix
@@ -171,12 +183,12 @@ To collect Figure 5c by itself, run `python3 experiments/run_e3_clickhouse_2d_ph
 | Paper Element | Generating / Experiment Script | Archived Data File(s) |
 |---|---|---|
 | **Table 1 & Fig. 1** (3 cost couplings & pipeline) | `scripts/generate_fig1.py` | `patches/duckdb_rev2.patch`, `patches/demand.inc` |
-| **Fig. 2a–b** (`(32,32)->(31,33)` fixed-RID cliff & `EnsureDictionary` breakdown) | `scripts/generate_v5_figures_v4.py` | `data/r2_inputs/rev2_vldb/reports/p0_1_dual_ablation_summary.json`, `data/r2_frozen/P01.csv` |
+| **Fig. 2a–b** (`(32,32)->(31,33)` fixed-RID cliff & `EnsureDictionary` breakdown) | `experiments/run_historical.py fixed-rids` | `data/r2_inputs/rev2_vldb/reports/p0_1_dual_ablation_summary.json`, `data/r2_frozen/P01.csv` |
 | **Fig. 2c** (JOB `9,637` builds, `49.9%` waste, `72.3%` non-crossing) | `experiments/run_e1_duckdb_v5_attribution.py` | `data/v5_runs/e1_census_64c_summary.json`, `data/v5_runs/e1_census_8c_summary.json` |
-| **Fig. 3 & §4.2** (`k=1,024->1,025` gate, `33/34` trap, Zen 4 `GroupBy` reversal) | `experiments/run_s3_groupby_topology_perf.py` | `data/r2_inputs/rev2_vldb/reports/rev4_duckdb_w2_w3_w6_summary.json`, `data/r2_frozen/window.csv`, `data/v5_runs/s3_groupby_topology_perf.json` |
-| **Table 2, Fig. 4 & §4.2** (`U x c_e` grid, Eq. 3 OOS, `U=2,048` `0.975x vs 1.050x` arrival reversal) | `experiments/run_e2_duckdb_demand_2d.py`, `experiments/run_s1_eq2_out_of_sample.py` | `data/v5_runs/e2_timed_1c_2d_grid.json`, `data/v5_runs/e2_timed_64c_instr_check.json`, `data/v5_runs/s1_eq2_out_of_sample.json`, `data/r2_frozen/comparisons.csv`, `data/r2_frozen/standard.csv` |
+| **Fig. 3 & §4.2** (`k=1,024->1,025` gate, `33/34` trap, Zen 4 `GroupBy` reversal) | `experiments/run_historical.py duckdb`, `experiments/run_s3_groupby_topology_perf.py` | `data/r2_inputs/rev2_vldb/reports/rev4_duckdb_w2_w3_w6_summary.json`, `data/r2_frozen/window.csv`, `data/v5_runs/s3_groupby_topology_perf.json` |
+| **Table 2, Fig. 4 & §4.2** (`U x c_e` grid, Eq. 3 OOS, `U=2,048` `0.975x vs 1.050x` arrival reversal) | `experiments/run_historical.py demand`, `experiments/run_e2_duckdb_demand_2d.py`, `experiments/run_s1_eq2_out_of_sample.py` | `data/v5_runs/e2_timed_1c_2d_grid.json`, `data/v5_runs/e2_timed_64c_instr_check.json`, `data/v5_runs/s1_eq2_out_of_sample.json`, `data/r2_frozen/comparisons.csv`, `data/r2_frozen/standard.csv` |
 | **Table 3, Fig. 5 & §4.3** (ClickHouse 50-cell `D_in x D_out` phase diagram, stacks, real `hits.URL`) | `experiments/run_e3_clickhouse_2d_phase.py`, `experiments/run_s2_ch_natural_url_phase.py` | `data/v5_runs/e3_partA_1c_2d_phase.json`, `data/v5_runs/e3_partB_stacks_and_64c.json`, `data/v5_runs/s2_ch_natural_url_phase.json` |
-| **Table 4, Fig. 6 & §5.1–5.2** (178-query factorial, JOB attribution, `0.791`/`0.685` `Seg(1.0D)` window) | `experiments/run_e1_duckdb_v5_attribution.py` | `data/r2_inputs/rev2_vldb/reports/rev4_duckdb_w2_w3_w6_summary.json`, `data/r2_frozen/job_always_build.json`, `data/v5_runs/e1_timed_64c_10blocks.json`, `data/job_traces/` |
+| **Table 4, Fig. 6 & §5.1–5.2** (178-query factorial, JOB attribution, `0.791`/`0.685` `Seg(1.0D)` window) | `experiments/run_historical.py duckdb`, `experiments/run_e1_duckdb_v5_attribution.py` | `data/r2_inputs/rev2_vldb/reports/rev4_duckdb_w2_w3_w6_summary.json`, `data/r2_frozen/job_always_build.json`, `data/v5_runs/e1_timed_64c_10blocks.json`, `data/job_traces/` |
 | **Fig. 7 & §5.3** (100M `hits_proj` Pareto, `Str-ZSTD(1)` vs `Zone-I Selective LC-ZSTD(1)`) | `experiments/run_s4_ch_hits_proj_attribution.py` | `data/v5_runs/s4_ch_hits_proj_attribution.json` |
 
 For Figure 7, each latency ratio uses its own batch’s String-LZ4 baseline. The 8K and 1M batches use 103.0 ms, and the ZSTD batch uses 102.0 ms. Table 4’s Always Build evidence is an excerpt of the original counterfactual summary with its five paired block ratios and per-query significance results.

@@ -1,0 +1,38 @@
+{
+  "seed": 20270108,
+  "blocks": 10,
+  "warmups": 2,
+  "reps": 5,
+  "arms": [
+    "upstream",
+    "native",
+    "fixed1024",
+    "sparse",
+    "s2",
+    "demand",
+    "off",
+    "full_flat"
+  ],
+  "cases": {
+    "large_hot": {
+      "expr": "instr(s,'77')",
+      "source": "FROM large_set WHERE hot=1",
+      "oracle": true
+    },
+    "large_wide": {
+      "expr": "instr(s,'77')",
+      "source": "FROM large_set WHERE wide=1",
+      "oracle": true
+    },
+    "small_hot": {
+      "expr": "instr(s,'77')",
+      "source": "FROM small_set WHERE hot=1",
+      "oracle": true
+    },
+    "small_wide": {
+      "expr": "instr(s,'77')",
+      "source": "FROM small_set WHERE wide=1",
+      "oracle": true
+    }
+  }
+}
