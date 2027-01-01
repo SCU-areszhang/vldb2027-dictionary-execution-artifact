@@ -2,7 +2,7 @@
 
 **Paper**: *When Do Dictionary Optimizations Backfire? Hidden Cost Couplings in Compressed String Execution [Experiment, Analysis \& Benchmark]*
 
-This standalone reproducibility repository contains the complete engine source patches, unified build scripts, dual-engine experimental drivers, raw and aggregated measurement artifacts, claim-verification checks, and figure plotting scripts for the main experiments.
+This repository contains the archived measurements, claim checks, and figure scripts for the paper. It also provides engine patches, build scripts, and the drivers used in the prepared benchmark workspace.
 
 ---
 
@@ -18,7 +18,7 @@ This standalone reproducibility repository contains the complete engine source p
 │   ├── demand.patch              # On-demand dictionary expression memoization switch (P09_MODE)
 │   └── demand.inc                # Dense-slot unseen-ID gather/eval/scatter memoizer implementation
 ├── scripts/
-│   ├── verify_claims.py          # Cross-checks 25+ headline paper numbers against raw JSON/CSV data
+│   ├── verify_claims.py          # Checks headline values, Tables 2–4 and Figure 7
 │   ├── build_duckdb_v5.sh        # Clones DuckDB bdceff3c1f, applies patches, builds release + profiler
 │   ├── generate_fig1.py          # Deterministic generator for Figure 1 architecture schematic
 │   ├── generate_v5_figures_v3.py # Base Matplotlib publication plotting routines (Figs. 2 & 4)
@@ -64,8 +64,8 @@ chmod +x reproduce_tier1.sh
 
 This script:
 1. Verifies `SHA256SUMS` across all archived data, C++ patches, and scripts.
-2. Runs `python3 scripts/verify_claims.py` to verify 25+ headline quantitative claims directly against raw JSON/CSV measurements.
-3. Regenerates all 7 experiment figures (`figures/fig1..fig7.*`) and `v4_plotted_values_audit.json`.
+2. Runs `python3 scripts/verify_claims.py` to check the paper's headline results, Tables 2–4, and Figure 7 against the archived measurements.
+3. Regenerates the Figure 1 SVG and Figures 2–7, plus `v4_plotted_values_audit.json`. With `rsvg-convert`, it also exports Figure 1 as PDF and PNG.
 
 ---
 
@@ -87,7 +87,7 @@ Runtime environment switches compiled into `duckdb_v5_rel`:
 
 ## Tier 3: Full Dual-Engine Benchmark Reproduction (Multicore Linux Server)
 
-Set `VLDB_ARTIFACT_ROOT` to your server workspace containing the prepared `v69` DuckDB databases (IMDb/JOB, ClickBench, TPC-H SF30) and official ClickHouse `v26.11.18.10-stable` binary, then execute:
+These drivers use the original prepared benchmark workspace, including the `v69` databases (IMDb/JOB, ClickBench, TPC-H SF30), the pinned ClickHouse binary, helper modules, and prior build inputs. Several drivers use fixed workspace or tmpfs paths. Run them from an equivalent prepared workspace:
 
 ```bash
 export VLDB_ARTIFACT_ROOT=/path/to/vldb_workspace
@@ -109,8 +109,10 @@ python3 experiments/run_s4_ch_hits_proj_attribution.py
 | **Table 1 & Fig. 1** (3 cost couplings & pipeline) | `scripts/generate_fig1.py` | `patches/duckdb_rev2.patch`, `patches/demand.inc` |
 | **Fig. 2a–b** (`(32,32)->(31,33)` fixed-RID cliff & `EnsureDictionary` breakdown) | `scripts/generate_v5_figures_v4.py` | `data/r2_inputs/rev2_vldb/reports/p0_1_dual_ablation_summary.json`, `data/r2_frozen/P01.csv` |
 | **Fig. 2c** (JOB `9,637` builds, `49.9%` waste, `72.3%` non-crossing) | `experiments/run_e1_duckdb_v5_attribution.py` | `data/v5_runs/e1_census_64c_summary.json`, `data/v5_runs/e1_census_8c_summary.json` |
-| **Fig. 3 & §5.1** (`k=1,024->1,025` gate, `33/34` trap, Zen 4 `GroupBy` reversal) | `experiments/run_s3_groupby_topology_perf.py` | `data/r2_inputs/rev2_vldb/reports/rev4_duckdb_w2_w3_w6_summary.json`, `data/r2_frozen/window.csv`, `data/v5_runs/s3_groupby_topology_perf.json` |
-| **Table 2, Fig. 4 & §5.2** (`U x c_e` grid, Eq. 2 OOS, `U=2,048` `0.975x vs 1.050x` arrival reversal) | `experiments/run_e2_duckdb_demand_2d.py`, `experiments/run_s1_eq2_out_of_sample.py` | `data/v5_runs/e2_timed_1c_2d_grid.json`, `data/v5_runs/s1_eq2_out_of_sample.json`, `data/r2_frozen/comparisons.csv` |
-| **Table 3, Fig. 5 & §6** (ClickHouse 50-cell `D_in x D_out` phase diagram, stacks, real `hits.URL`) | `experiments/run_e3_clickhouse_2d_phase.py`, `experiments/run_s2_ch_natural_url_phase.py` | `data/v5_runs/e3_partA_1c_2d_phase.json`, `data/v5_runs/e3_partB_stacks_and_64c.json`, `data/v5_runs/s2_ch_natural_url_phase.json` |
-| **Table 4, Fig. 6 & §7.1–7.2** (178-query factorial, JOB attribution, `0.791`/`0.685` `Seg(1.0D)` window) | `experiments/run_e1_duckdb_v5_attribution.py` | `data/v5_runs/e1_timed_64c_10blocks.json`, `data/job_traces/P04-01/*.csv`, `data/job_traces/P06-02/s2_*.csv` |
-| **Fig. 7, Table 5 & §7.3** (100M `hits_proj` Pareto, `Str-ZSTD(1)` vs `Zone-I Selective LC-ZSTD(1)`) | `experiments/run_s4_ch_hits_proj_attribution.py` | `data/v5_runs/s4_ch_hits_proj_attribution.json` |
+| **Fig. 3 & §4.2** (`k=1,024->1,025` gate, `33/34` trap, Zen 4 `GroupBy` reversal) | `experiments/run_s3_groupby_topology_perf.py` | `data/r2_inputs/rev2_vldb/reports/rev4_duckdb_w2_w3_w6_summary.json`, `data/r2_frozen/window.csv`, `data/v5_runs/s3_groupby_topology_perf.json` |
+| **Table 2, Fig. 4 & §4.2** (`U x c_e` grid, Eq. 3 OOS, `U=2,048` `0.975x vs 1.050x` arrival reversal) | `experiments/run_e2_duckdb_demand_2d.py`, `experiments/run_s1_eq2_out_of_sample.py` | `data/v5_runs/e2_timed_1c_2d_grid.json`, `data/v5_runs/e2_timed_64c_instr_check.json`, `data/v5_runs/s1_eq2_out_of_sample.json`, `data/r2_frozen/comparisons.csv`, `data/r2_frozen/standard.csv` |
+| **Table 3, Fig. 5 & §4.3** (ClickHouse 50-cell `D_in x D_out` phase diagram, stacks, real `hits.URL`) | `experiments/run_e3_clickhouse_2d_phase.py`, `experiments/run_s2_ch_natural_url_phase.py` | `data/v5_runs/e3_partA_1c_2d_phase.json`, `data/v5_runs/e3_partB_stacks_and_64c.json`, `data/v5_runs/s2_ch_natural_url_phase.json` |
+| **Table 4, Fig. 6 & §5.1–5.2** (178-query factorial, JOB attribution, `0.791`/`0.685` `Seg(1.0D)` window) | `experiments/run_e1_duckdb_v5_attribution.py` | `data/r2_inputs/rev2_vldb/reports/rev4_duckdb_w2_w3_w6_summary.json`, `data/r2_frozen/job_always_build.json`, `data/v5_runs/e1_timed_64c_10blocks.json`, `data/job_traces/` |
+| **Fig. 7 & §5.3** (100M `hits_proj` Pareto, `Str-ZSTD(1)` vs `Zone-I Selective LC-ZSTD(1)`) | `experiments/run_s4_ch_hits_proj_attribution.py` | `data/v5_runs/s4_ch_hits_proj_attribution.json` |
+
+For Figure 7, each latency ratio uses its own batch’s String-LZ4 baseline. The 8K and 1M batches use 103.0 ms, and the ZSTD batch uses 102.0 ms. Table 4’s Always Build evidence is an excerpt of the original counterfactual summary with its five paired block ratios and per-query significance results.

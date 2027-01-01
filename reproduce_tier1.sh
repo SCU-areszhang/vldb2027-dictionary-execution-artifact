@@ -12,7 +12,7 @@ elif command -v shasum >/dev/null 2>&1; then
 fi
 echo "  [PASS] SHA256SUMS integrity verified."
 
-echo "=== [2/3] Cross-checking 25+ paper quantitative claims against raw data ==="
+echo "=== [2/3] Checking paper numbers against archived measurements ==="
 python3 scripts/verify_claims.py
 
 echo "=== [3/3] Regenerating experiment figures (Figures 1-7) into figures/ ==="

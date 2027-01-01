@@ -1,0 +1,476 @@
+{
+  "source": "p0_2_standard_counterfactual_summary.json",
+  "source_selector": "full_summary.JOB.per_arm.always_build",
+  "suite": "JOB",
+  "treatment": "Always Build",
+  "reference": "Native",
+  "n_blocks": 5,
+  "suite_wall_block_ratios": [
+    1.1292132622382223,
+    1.1006790358397855,
+    1.1261576602529781,
+    1.1163486472919644,
+    1.1217980549154587
+  ],
+  "suite_cpu_block_ratios": [
+    1.1110166886750437,
+    1.097990047827574,
+    1.1041434523495997,
+    1.1015969933535628,
+    1.1028227038281309
+  ],
+  "queries": {
+    "JOB_10a": {
+      "wall_median_ratio": 1.5621993943352532,
+      "wall_bh_q": 0.0005319416927243766
+    },
+    "JOB_10b": {
+      "wall_median_ratio": 1.6873745886507745,
+      "wall_bh_q": 0.0002985611066543455
+    },
+    "JOB_10c": {
+      "wall_median_ratio": 1.047070856028352,
+      "wall_bh_q": 0.1643073047358895
+    },
+    "JOB_11a": {
+      "wall_median_ratio": 1.5468596237337193,
+      "wall_bh_q": 0.018493726152179268
+    },
+    "JOB_11b": {
+      "wall_median_ratio": 1.2440380319010755,
+      "wall_bh_q": 0.06949947564515821
+    },
+    "JOB_11c": {
+      "wall_median_ratio": 0.9620662082200544,
+      "wall_bh_q": 0.6819393070668048
+    },
+    "JOB_11d": {
+      "wall_median_ratio": 1.0543062095673987,
+      "wall_bh_q": 0.10165527509163552
+    },
+    "JOB_12a": {
+      "wall_median_ratio": 1.252308662552367,
+      "wall_bh_q": 0.0026159025461908385
+    },
+    "JOB_12b": {
+      "wall_median_ratio": 1.054286795785755,
+      "wall_bh_q": 0.015501936429719726
+    },
+    "JOB_12c": {
+      "wall_median_ratio": 0.9752089692750977,
+      "wall_bh_q": 0.5556722744670217
+    },
+    "JOB_13a": {
+      "wall_median_ratio": 1.001017129383481,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_13b": {
+      "wall_median_ratio": 1.0311503662214563,
+      "wall_bh_q": 0.016826558484628155
+    },
+    "JOB_13c": {
+      "wall_median_ratio": 1.0122220687750312,
+      "wall_bh_q": 0.5632873612845982
+    },
+    "JOB_13d": {
+      "wall_median_ratio": 0.9714844472634054,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_14a": {
+      "wall_median_ratio": 0.9930239611768273,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_14b": {
+      "wall_median_ratio": 1.2090384737275783,
+      "wall_bh_q": 0.005893283607789316
+    },
+    "JOB_14c": {
+      "wall_median_ratio": 1.0392612295358332,
+      "wall_bh_q": 0.25038257510563844
+    },
+    "JOB_15a": {
+      "wall_median_ratio": 1.2360438171476722,
+      "wall_bh_q": 0.00101439064684824
+    },
+    "JOB_15b": {
+      "wall_median_ratio": 1.246066647122056,
+      "wall_bh_q": 0.0022582578391309896
+    },
+    "JOB_15c": {
+      "wall_median_ratio": 1.0327900951921918,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_15d": {
+      "wall_median_ratio": 0.9779035766244617,
+      "wall_bh_q": 0.3523413215965252
+    },
+    "JOB_16a": {
+      "wall_median_ratio": 1.4356728347749919,
+      "wall_bh_q": 0.0022258631804652883
+    },
+    "JOB_16b": {
+      "wall_median_ratio": 0.9832279585081307,
+      "wall_bh_q": 0.941509271427123
+    },
+    "JOB_16c": {
+      "wall_median_ratio": 1.196328285371238,
+      "wall_bh_q": 0.007663330330831215
+    },
+    "JOB_16d": {
+      "wall_median_ratio": 1.1533611480102526,
+      "wall_bh_q": 0.011732306278291926
+    },
+    "JOB_17a": {
+      "wall_median_ratio": 0.9665104062163692,
+      "wall_bh_q": 0.1643073047358895
+    },
+    "JOB_17b": {
+      "wall_median_ratio": 0.9664862577790314,
+      "wall_bh_q": 0.985816701031072
+    },
+    "JOB_17c": {
+      "wall_median_ratio": 1.0351205644252603,
+      "wall_bh_q": 0.1643073047358895
+    },
+    "JOB_17d": {
+      "wall_median_ratio": 0.9571821281926369,
+      "wall_bh_q": 0.17790869139580137
+    },
+    "JOB_17e": {
+      "wall_median_ratio": 0.9994307007556155,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_17f": {
+      "wall_median_ratio": 1.065677601110672,
+      "wall_bh_q": 0.25038257510563844
+    },
+    "JOB_18a": {
+      "wall_median_ratio": 1.1752742682878528,
+      "wall_bh_q": 0.012384254646453123
+    },
+    "JOB_18b": {
+      "wall_median_ratio": 1.2969558528739917,
+      "wall_bh_q": 0.0017117514352533946
+    },
+    "JOB_18c": {
+      "wall_median_ratio": 0.9976481045945296,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_19a": {
+      "wall_median_ratio": 1.0203132705539768,
+      "wall_bh_q": 0.16413671954407513
+    },
+    "JOB_19b": {
+      "wall_median_ratio": 0.9986340233266786,
+      "wall_bh_q": 0.9056084672873683
+    },
+    "JOB_19c": {
+      "wall_median_ratio": 0.9674909759433223,
+      "wall_bh_q": 0.17790869139580137
+    },
+    "JOB_19d": {
+      "wall_median_ratio": 1.0281021741305623,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_1a": {
+      "wall_median_ratio": 1.74595153324911,
+      "wall_bh_q": 0.0022258631804652883
+    },
+    "JOB_1b": {
+      "wall_median_ratio": 1.4295715952658778,
+      "wall_bh_q": 0.007663330330831215
+    },
+    "JOB_1c": {
+      "wall_median_ratio": 1.8148633164183992,
+      "wall_bh_q": 0.0017117514352533946
+    },
+    "JOB_1d": {
+      "wall_median_ratio": 1.3719806763285025,
+      "wall_bh_q": 0.006421267350149148
+    },
+    "JOB_20a": {
+      "wall_median_ratio": 1.0291777700536824,
+      "wall_bh_q": 0.2014062122005947
+    },
+    "JOB_20b": {
+      "wall_median_ratio": 1.2242893485233932,
+      "wall_bh_q": 0.0022258631804652883
+    },
+    "JOB_20c": {
+      "wall_median_ratio": 1.305387556482447,
+      "wall_bh_q": 0.0002985611066543455
+    },
+    "JOB_21a": {
+      "wall_median_ratio": 1.274879467996675,
+      "wall_bh_q": 0.0045575001555004
+    },
+    "JOB_21b": {
+      "wall_median_ratio": 1.3625950658504915,
+      "wall_bh_q": 0.0022258631804652883
+    },
+    "JOB_21c": {
+      "wall_median_ratio": 1.1680987202925046,
+      "wall_bh_q": 0.010680313482699263
+    },
+    "JOB_22a": {
+      "wall_median_ratio": 1.0724901224975618,
+      "wall_bh_q": 0.008089150508870921
+    },
+    "JOB_22b": {
+      "wall_median_ratio": 1.0495306688706534,
+      "wall_bh_q": 0.019431847745756174
+    },
+    "JOB_22c": {
+      "wall_median_ratio": 1.0006551966803368,
+      "wall_bh_q": 0.9916101509299556
+    },
+    "JOB_22d": {
+      "wall_median_ratio": 1.0641559504820517,
+      "wall_bh_q": 0.003614721567929288
+    },
+    "JOB_23a": {
+      "wall_median_ratio": 1.1455573630800215,
+      "wall_bh_q": 0.0017117514352533946
+    },
+    "JOB_23b": {
+      "wall_median_ratio": 1.0349853287331119,
+      "wall_bh_q": 0.13650973977144626
+    },
+    "JOB_23c": {
+      "wall_median_ratio": 1.097606917336395,
+      "wall_bh_q": 0.0037882557229022076
+    },
+    "JOB_24a": {
+      "wall_median_ratio": 0.9964301711617553,
+      "wall_bh_q": 0.8630561416098677
+    },
+    "JOB_24b": {
+      "wall_median_ratio": 1.07149427746283,
+      "wall_bh_q": 0.06230729631667947
+    },
+    "JOB_25a": {
+      "wall_median_ratio": 1.2556337358562328,
+      "wall_bh_q": 0.0040147810843122154
+    },
+    "JOB_25b": {
+      "wall_median_ratio": 1.050170881749829,
+      "wall_bh_q": 0.0019216365075368437
+    },
+    "JOB_25c": {
+      "wall_median_ratio": 1.0717686642965973,
+      "wall_bh_q": 0.015820311825861706
+    },
+    "JOB_26a": {
+      "wall_median_ratio": 1.4049864251518103,
+      "wall_bh_q": 0.00138315225974752
+    },
+    "JOB_26b": {
+      "wall_median_ratio": 1.3055052710041528,
+      "wall_bh_q": 0.01178899681016041
+    },
+    "JOB_26c": {
+      "wall_median_ratio": 1.203974976686354,
+      "wall_bh_q": 0.0006964116556700738
+    },
+    "JOB_27a": {
+      "wall_median_ratio": 1.3921249352379543,
+      "wall_bh_q": 0.008408275948567849
+    },
+    "JOB_27b": {
+      "wall_median_ratio": 1.4280223186608805,
+      "wall_bh_q": 0.0022258631804652883
+    },
+    "JOB_27c": {
+      "wall_median_ratio": 1.3030346925472587,
+      "wall_bh_q": 0.005241754612142191
+    },
+    "JOB_28a": {
+      "wall_median_ratio": 1.1216421020725191,
+      "wall_bh_q": 0.007872621279330362
+    },
+    "JOB_28b": {
+      "wall_median_ratio": 1.2658743443812073,
+      "wall_bh_q": 0.0022258631804652883
+    },
+    "JOB_28c": {
+      "wall_median_ratio": 1.1613820372811146,
+      "wall_bh_q": 0.0022258631804652883
+    },
+    "JOB_29a": {
+      "wall_median_ratio": 1.0982410664691724,
+      "wall_bh_q": 0.0036956208953171123
+    },
+    "JOB_29b": {
+      "wall_median_ratio": 1.085474751413531,
+      "wall_bh_q": 0.27845972462896207
+    },
+    "JOB_29c": {
+      "wall_median_ratio": 1.2154200769636472,
+      "wall_bh_q": 0.01178899681016041
+    },
+    "JOB_2a": {
+      "wall_median_ratio": 1.3541398421317807,
+      "wall_bh_q": 0.05386814907462462
+    },
+    "JOB_2b": {
+      "wall_median_ratio": 1.4516835916622128,
+      "wall_bh_q": 0.012417970497387701
+    },
+    "JOB_2c": {
+      "wall_median_ratio": 1.1111436520720457,
+      "wall_bh_q": 0.34329261983958426
+    },
+    "JOB_2d": {
+      "wall_median_ratio": 1.0477293790546802,
+      "wall_bh_q": 0.8814496298550939
+    },
+    "JOB_30a": {
+      "wall_median_ratio": 1.3004389530157698,
+      "wall_bh_q": 0.0009087523728125034
+    },
+    "JOB_30b": {
+      "wall_median_ratio": 1.1194926382253514,
+      "wall_bh_q": 0.007678218642281724
+    },
+    "JOB_30c": {
+      "wall_median_ratio": 1.2541327678725982,
+      "wall_bh_q": 0.0040147810843122154
+    },
+    "JOB_31a": {
+      "wall_median_ratio": 1.2425452105235988,
+      "wall_bh_q": 0.0017117514352533946
+    },
+    "JOB_31b": {
+      "wall_median_ratio": 1.0755523007445382,
+      "wall_bh_q": 0.005893283607789316
+    },
+    "JOB_31c": {
+      "wall_median_ratio": 1.210655328420766,
+      "wall_bh_q": 0.0018540546644567682
+    },
+    "JOB_32a": {
+      "wall_median_ratio": 1.4304635761589404,
+      "wall_bh_q": 0.4827909681391516
+    },
+    "JOB_32b": {
+      "wall_median_ratio": 1.899979045889502,
+      "wall_bh_q": 0.003493877867521878
+    },
+    "JOB_33a": {
+      "wall_median_ratio": 1.2613447838391725,
+      "wall_bh_q": 0.0040147810843122154
+    },
+    "JOB_33b": {
+      "wall_median_ratio": 1.5513501299288217,
+      "wall_bh_q": 0.0005319416927243766
+    },
+    "JOB_33c": {
+      "wall_median_ratio": 1.9032503422747324,
+      "wall_bh_q": 0.0002985611066543455
+    },
+    "JOB_3a": {
+      "wall_median_ratio": 1.1504331661463996,
+      "wall_bh_q": 0.021158719091292674
+    },
+    "JOB_3b": {
+      "wall_median_ratio": 1.1988527259911037,
+      "wall_bh_q": 0.003614721567929288
+    },
+    "JOB_3c": {
+      "wall_median_ratio": 1.1226115427845382,
+      "wall_bh_q": 0.09200067442118157
+    },
+    "JOB_4a": {
+      "wall_median_ratio": 1.0146491201410206,
+      "wall_bh_q": 0.21333953025653304
+    },
+    "JOB_4b": {
+      "wall_median_ratio": 1.4650024962556167,
+      "wall_bh_q": 0.054437828706652064
+    },
+    "JOB_4c": {
+      "wall_median_ratio": 1.010465015711938,
+      "wall_bh_q": 0.5413015266210062
+    },
+    "JOB_5a": {
+      "wall_median_ratio": 0.9298102428075904,
+      "wall_bh_q": 0.30066132017409913
+    },
+    "JOB_5b": {
+      "wall_median_ratio": 0.9234449760765551,
+      "wall_bh_q": 0.17790869139580137
+    },
+    "JOB_5c": {
+      "wall_median_ratio": 1.0830969817550693,
+      "wall_bh_q": 0.025877584101664564
+    },
+    "JOB_6a": {
+      "wall_median_ratio": 1.1953185286804424,
+      "wall_bh_q": 0.005893283607789316
+    },
+    "JOB_6b": {
+      "wall_median_ratio": 0.9501168224299064,
+      "wall_bh_q": 0.7331278977265421
+    },
+    "JOB_6c": {
+      "wall_median_ratio": 1.0683445432848775,
+      "wall_bh_q": 0.27845972462896207
+    },
+    "JOB_6d": {
+      "wall_median_ratio": 0.9956673654786863,
+      "wall_bh_q": 0.9978690928505995
+    },
+    "JOB_6e": {
+      "wall_median_ratio": 1.2710053001998436,
+      "wall_bh_q": 0.007663330330831215
+    },
+    "JOB_6f": {
+      "wall_median_ratio": 1.054089219330855,
+      "wall_bh_q": 0.32364704571586206
+    },
+    "JOB_7a": {
+      "wall_median_ratio": 1.409105921207832,
+      "wall_bh_q": 0.003614721567929288
+    },
+    "JOB_7b": {
+      "wall_median_ratio": 1.3249718395286372,
+      "wall_bh_q": 0.004293712415347951
+    },
+    "JOB_7c": {
+      "wall_median_ratio": 1.0222511037985418,
+      "wall_bh_q": 0.25396837352748947
+    },
+    "JOB_8a": {
+      "wall_median_ratio": 1.1640642901567972,
+      "wall_bh_q": 0.0021862446392410095
+    },
+    "JOB_8b": {
+      "wall_median_ratio": 1.17259985115356,
+      "wall_bh_q": 0.0007174068550551693
+    },
+    "JOB_8c": {
+      "wall_median_ratio": 0.9956968637841291,
+      "wall_bh_q": 0.928339332734037
+    },
+    "JOB_8d": {
+      "wall_median_ratio": 0.9803986588556058,
+      "wall_bh_q": 0.928339332734037
+    },
+    "JOB_9a": {
+      "wall_median_ratio": 1.112666867409415,
+      "wall_bh_q": 0.008089150508870921
+    },
+    "JOB_9b": {
+      "wall_median_ratio": 1.1155094552639007,
+      "wall_bh_q": 0.05386814907462462
+    },
+    "JOB_9c": {
+      "wall_median_ratio": 1.2640731675898493,
+      "wall_bh_q": 0.0005319416927243766
+    },
+    "JOB_9d": {
+      "wall_median_ratio": 1.09422389837237,
+      "wall_bh_q": 0.0040147810843122154
+    }
+  }
+}

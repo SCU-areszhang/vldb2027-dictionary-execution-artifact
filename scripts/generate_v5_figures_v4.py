@@ -615,15 +615,27 @@ def build_fig7_v4(v5_runs: Path, out_dir: Path, audit: Dict[str, Any]) -> None:
     gib_str_zstd = float(fp["str_zstd1"]["total_comp_gib"])
     gib_sel_zstd = float(fp["sel_lc_zstd1"]["total_comp_gib"])
 
-    ms_str_lz4  = 102.5
-    ms_lc_8k    = float(s4["stage1_lc8k_preserved_vs_cast"]["fig7_six_query_aggregates"]["lc_lz4_8k_preserved"]["median_of_6_wall_ms"])
-    ms_lc_cast  = float(s4["stage1_lc8k_preserved_vs_cast"]["fig7_six_query_aggregates"]["lc_lz4_8k_cast"]["median_of_6_wall_ms"])
-    ms_lc_1m    = float(s4["stage2_lc1m_preserved_vs_cast"]["fig7_six_query_aggregates"]["lc_lz4_1m_preserved"]["median_of_6_wall_ms"])
-    ms_str_zstd = float(s4["stage4_zstd1_vs_selective_lc_zstd1"]["fig7_six_query_aggregates"]["str_zstd1"]["median_of_6_wall_ms"])
-    ms_sel_zstd = float(s4["stage4_zstd1_vs_selective_lc_zstd1"]["fig7_six_query_aggregates"]["sel_lc_zstd1"]["median_of_6_wall_ms"])
+    stage_8k = s4["stage1_lc8k_preserved_vs_cast"]["fig7_six_query_aggregates"]
+    stage_1m = s4["stage2_lc1m_preserved_vs_cast"]["fig7_six_query_aggregates"]
+    stage_zstd = s4["stage4_zstd1_vs_selective_lc_zstd1"]["fig7_six_query_aggregates"]
+    metric = "median_of_6_wall_ms"
+    ms_str_lz4 = stage_8k["str_lz4"][metric]
+    ms_lc_8k = stage_8k["lc_lz4_8k_preserved"][metric]
+    ms_lc_cast = stage_8k["lc_lz4_8k_cast"][metric]
+    ms_lc_1m = stage_1m["lc_lz4_1m_preserved"][metric]
+    ms_str_zstd = stage_zstd["str_zstd1"][metric]
+    ms_sel_zstd = stage_zstd["sel_lc_zstd1"][metric]
+    ms_str_lz4_1m = stage_1m["str_lz4"][metric]
+    ms_str_lz4_zstd = stage_zstd["str_lz4"][metric]
 
-    exec_delta = ms_lc_8k - ms_lc_cast    # 112.5 ms exact
-    stor_delta = ms_lc_cast - ms_str_lz4  # 114.5 ms exact
+    lc_8k_ratio = ms_lc_8k / ms_str_lz4
+    lc_1m_ratio = ms_lc_1m / ms_str_lz4_1m
+    lc_cast_ratio = ms_lc_cast / ms_str_lz4
+    str_zstd_ratio = ms_str_zstd / ms_str_lz4_zstd
+    sel_zstd_ratio = ms_sel_zstd / ms_str_lz4_zstd
+    sel_disk_saving = 100.0 * (1.0 - gib_sel_zstd / gib_str_lz4)
+    exec_delta = ms_lc_8k - ms_lc_cast
+    stor_delta = ms_lc_cast - ms_str_lz4
 
     fig, ax = plt.subplots(figsize=(3.33, 2.48), layout="constrained")
     ax.axhline(ms_str_lz4, color=PAL["gray_mid"], ls=":", lw=0.95, alpha=0.75, zorder=1)
@@ -633,9 +645,9 @@ def build_fig7_v4(v5_runs: Path, out_dir: Path, audit: Dict[str, Any]) -> None:
             ha="right", va="bottom", fontsize=6.6, color=PAL["ink"])
 
     ax.plot(gib_lc_8k, ms_lc_8k, marker="^", color=PAL["red_deep"], ms=6.8, mec="white", mew=0.5, zorder=6)
-    ax.text(gib_lc_8k + 0.16, ms_lc_8k + 4, "Blanket LC-LZ4 (3.20×)",
+    ax.text(gib_lc_8k + 0.16, ms_lc_8k + 4, f"Blanket LC-LZ4 ({lc_8k_ratio:.2f}×)",
             ha="left", va="bottom", fontsize=6.6, fontweight="bold", color=PAL["red_deep"])
-    ax.text(gib_lc_8k + 0.16, ms_lc_8k - 14, "8K & 1M cap (3.18×)",
+    ax.text(gib_lc_8k + 0.16, ms_lc_8k - 14, f"1M cap ({lc_1m_ratio:.2f}×)",
             ha="left", va="top", fontsize=6.1, color=PAL["gray_dark"])
 
     ax.plot(gib_lc_8k, ms_lc_cast, marker="^", mfc="white", mec=PAL["red_deep"], mew=1.35, ms=6.6, zorder=6)
@@ -650,14 +662,14 @@ def build_fig7_v4(v5_runs: Path, out_dir: Path, audit: Dict[str, Any]) -> None:
         "", xy=(gib_lc_8k, ms_str_lz4 + 4), xytext=(gib_lc_8k, ms_lc_cast - 10),
         arrowprops=dict(arrowstyle="<->", color=PAL["gray_mid"], lw=0.85, ls=":"), zorder=3,
     )
-    ax.text(gib_lc_8k - 0.15, (ms_lc_cast + ms_str_lz4) / 2 + 2, f"+{stor_delta:.1f} ms\n(storage)",
+    ax.text(gib_lc_8k - 0.15, (ms_lc_cast + ms_str_lz4) / 2 + 2, f"+{stor_delta:.1f} ms\n(LC + CAST)",
             ha="right", va="center", fontsize=6.0, color=PAL["gray_dark"])
-    ax.text(gib_lc_8k + 0.16, ms_lc_cast, "LC + CAST (2.11×)",
+    ax.text(gib_lc_8k + 0.16, ms_lc_cast, f"LC + CAST ({lc_cast_ratio:.2f}×)",
             ha="left", va="center", fontsize=6.4, color=PAL["red_deep"])
 
     ax.plot(gib_str_zstd, ms_str_zstd, marker="o", color=PAL["blue"], ms=5.8, mec="white", mew=0.4, zorder=5)
     ax.annotate(
-        "Str-ZSTD(1) (0.87×)",
+        f"Str-ZSTD(1) ({str_zstd_ratio:.2f}×)",
         xy=(gib_str_zstd, ms_str_zstd + 4), xytext=(6.88, 160),
         fontsize=6.4, color=PAL["blue"], ha="center", va="bottom",
         arrowprops=dict(arrowstyle="-", color=PAL["blue"], lw=0.75, shrinkA=1, shrinkB=3),
@@ -666,7 +678,7 @@ def build_fig7_v4(v5_runs: Path, out_dir: Path, audit: Dict[str, Any]) -> None:
 
     ax.plot(gib_sel_zstd, ms_sel_zstd, marker="*", color=PAL["blue_deep"], ms=10.5, mec="white", mew=0.45, zorder=7)
     ax.annotate(
-        "Zone-I Selective LC-ZSTD(1)\n(−34.4% disk, 0.87×)",
+        f"Zone-I Selective LC-ZSTD(1)\n(−{sel_disk_saving:.1f}% disk, {sel_zstd_ratio:.2f}×)",
         xy=(gib_sel_zstd, ms_sel_zstd - 7), xytext=(7.80, 18),
         fontsize=6.5, fontweight="bold", color=PAL["blue_deep"], ha="center", va="bottom",
         arrowprops=dict(arrowstyle="->", color=PAL["blue_deep"], lw=0.95, connectionstyle="angle,angleA=180,angleB=90,rad=4", shrinkA=2, shrinkB=2),
@@ -685,6 +697,15 @@ def build_fig7_v4(v5_runs: Path, out_dir: Path, audit: Dict[str, Any]) -> None:
 
     finalize_figure(fig, out_dir / "fig7_storage_pareto")
     audit["fig7_storage_pareto"] = {
+        "str_lz4_baseline_ms": {"8k": ms_str_lz4, "1m": ms_str_lz4_1m, "zstd": ms_str_lz4_zstd},
+        "layouts": {
+            "str_lz4": {"gib": gib_str_lz4, "wall_ms": ms_str_lz4, "ratio": 1.0},
+            "lc_8k": {"gib": gib_lc_8k, "wall_ms": ms_lc_8k, "ratio": lc_8k_ratio},
+            "lc_1m": {"gib": gib_lc_1m, "wall_ms": ms_lc_1m, "ratio": lc_1m_ratio},
+            "lc_8k_cast": {"gib": gib_lc_8k, "wall_ms": ms_lc_cast, "ratio": lc_cast_ratio},
+            "str_zstd": {"gib": gib_str_zstd, "wall_ms": ms_str_zstd, "ratio": str_zstd_ratio},
+            "selective_lc_zstd": {"gib": gib_sel_zstd, "wall_ms": ms_sel_zstd, "ratio": sel_zstd_ratio},
+        },
         "exec_delta_ms": exec_delta,
         "stor_delta_ms": stor_delta,
     }
